@@ -1,6 +1,4 @@
-#ifndef BIMCLASSIFIER_H
-#define BIMCLASSIFIER_H
-
+#pragma once
 #include "BimScene.h"
 #include "BimNodeType.h"
 #include "../MMMSemanticObjectRelations/SemanticObjectRelations.h"
@@ -26,20 +24,15 @@ class BimClassifier
 public:
     /**
      * @brief .
+     * Classifies given motion segment to one of the categories in BimanualLabel
      *
      *
-     *
-     * @param scene
-     * @param t_min
-     * @param t_max
+     * @param scene: including scene graph for each time step
+     * @param t_min: minimum timestep of current window
+     * @param t_max: maximum timestep of current window
      * @param params
      */
     BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t_max, BimParameters params);
-
-    /**
-     * @brief BimClassifier
-     */
-    BimClassifier(const BimClassifier&) = delete;
 
     BimClassifier& operator=(const BimClassifier&) = delete;
 
@@ -48,19 +41,21 @@ public:
 
     /**
      * @brief getCategory
-     * @return
+     * @return get classification result for this segment
      */
     BimanualLabel getCategory(){
+        if (this->category == (+BimanualLabel::undefined))
+        {
+            throw std::runtime_error("No category set for motion in this time interval");
+        }
         return category;
     }
 
 
 private:
-    MMM::BimScenePtr scene;
+    /// initialize segment category as undefined
     BimanualLabel category = BimanualLabel::undefined;
-    float vel_threshold;
-    float vel_equality_threshold{};
-    float offset_threshold ;
+
 
 };
 
@@ -68,4 +63,3 @@ typedef std::shared_ptr<BimClassifier> BimClassifierPtr;
 
 }
 
-#endif //BIMCLASSIFIER_H

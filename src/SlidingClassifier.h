@@ -1,6 +1,4 @@
-#ifndef SLIDINGCLASSIFIER_H
-#define SLIDINGCLASSIFIER_H
-
+#pragma once
 #include "BimScene.h"
 #include "BimNodeType.h"
 #include "BimClassifier.h"
@@ -46,14 +44,10 @@ public:
     // todo: check that segmentation is alread performed
     void defragmetSegmentation();
 
-    /*void setWindowSize(int size){
-        this->window_size = size;
-    };*/
 
 
     void getSegmentation(const MMM::MotionRecordingPtr& motions);
-    int getWindowSize(){return params.window_size;}
-    void printClassificationResults();
+
 
 
 private:
@@ -61,7 +55,7 @@ private:
     BimParameters params{};
     /// Scene graph for each timestep of the motion
     MMM::BimScenePtr scene;
-
+    /// Categories for each timestep
     std::vector<MMM::BimClassifierPtr> categories;
     std::map<double, std::string> segmentation;
     std::vector<std::pair<double, BimanualLabel>> segCategories;
@@ -74,4 +68,3 @@ typedef std::shared_ptr<SlidingClassifier> SlidingClassifierPtr;
 
 }
 
-#endif //BIMCLASSIFIER_H

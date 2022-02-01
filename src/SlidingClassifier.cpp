@@ -42,7 +42,7 @@ SlidingClassifier::SlidingClassifier(MMM::BimScenePtr scene, BimParameters param
 
 void SlidingClassifier::classifyWithSlidingWindow()
 {
-    // iterate over time
+    // iterate over time and get category for each timestep
     std::vector<double> timesteps;
     for(const auto& timestep : scene->getNodebyName("left_hand")->positions){
         timesteps.push_back(timestep.first);
@@ -51,13 +51,6 @@ void SlidingClassifier::classifyWithSlidingWindow()
     for(int i = 0; i < (int(timesteps.size())-this->params.window_size-1); i++){
         MMM::BimClassifierPtr classifier = std::make_shared<MMM::BimClassifier>(scene, timesteps[i], timesteps[i+this->params.window_size], params);
         categories.push_back(classifier);
-    }
-}
-
-void SlidingClassifier::printClassificationResults()
-{
-    for(MMM::BimClassifierPtr cat: categories){
-        //std::cout << "Category: " << cat->getCategoryName() << std::endl;
     }
 }
 
@@ -83,6 +76,7 @@ void SlidingClassifier::getSegmentation(const MMM::MotionRecordingPtr& motions)
         t++;
     }
 
+    // defragmentation of segmentation
     defragmetSegmentation();
 
     // create result map
@@ -96,9 +90,6 @@ void SlidingClassifier::getSegmentation(const MMM::MotionRecordingPtr& motions)
             prevCategoryName = segCategorie.second._to_string();
             segmentation.insert(std::make_pair(segCategorie.first, prevCategoryName));
         }
-    }
-    for (const auto& element: segmentation){
-        std::cout << element.first << "    " << element.second << std::endl;
     }
 
     // put in MMM segment type
@@ -144,6 +135,7 @@ void SlidingClassifier::defragmetSegmentation()
 {
     double starttime = 0;
     double endtime = 0;
+    // removes segment if smaller than defragment_treshold and segment before and after have the same category
     BimanualLabel prevSegment = BimanualLabel::undefined;
     BimanualLabel currentSegment = BimanualLabel::undefined;
     BimanualLabel nextSegment = BimanualLabel::undefined;
@@ -160,6 +152,7 @@ void SlidingClassifier::defragmetSegmentation()
         }
 
     }
+    // removes segment if smaller than defragment_treshold_min and addes it to the next segment
     for(std::size_t i = 1; i < segCategories.size()-1; i++){
         prevSegment = segCategories[i-1].second;
         currentSegment = segCategories[i].second;

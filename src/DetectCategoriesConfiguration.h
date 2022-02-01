@@ -1,7 +1,6 @@
 #pragma once
 #include "BimNodeType.h"
 #include "../MMMSemanticObjectRelations/SemanticObjectRelations.h"
-//#include "../common/ApplicationBaseConfiguration.h"
 #include "../MMMSemanticObjectRelations/../common/ApplicationBaseConfiguration.h"
 
 
@@ -16,7 +15,10 @@
 #include <string>
 
 
-
+/**
+ * @brief The MMMBimCategoryDetectionConfiguration class
+ * Configuration
+ */
 class MMMBimCategoryDetectionConfiguration : public ApplicationBaseConfiguration
 {
 

@@ -27,6 +27,7 @@ BimScene::BimScene(SemObjRelationsPtr semRel, const MotionRecordingPtr& motions,
     this->motions = motions;
     this->sem = std::move(semRel);
     this->boundingBoxes = params.useBoxes;
+    this->params = params;
 
     MMM_INFO << "----------------In create scene -----------------" << motions->getCommonMinTimestep() << " " << std::endl;
     float maxTimestep = motions->getFirstMotion()->getMaxTimestep();
@@ -180,12 +181,6 @@ void BimScene::assignGroupIdentities(float timestep)
     }
 
 
-
-
-
-
-    std::cout << "Find neighbor vertices" << std::endl;
-
     auto& handGroupInteractionList = handGroupInteractionLists[timestep];
     handGroupInteractionList.clear();
     bool addedNewVertex = true;
@@ -310,9 +305,10 @@ void BimScene::extractMotionInformation(MMM::MotionRecording& motions, const std
         }
         for(const auto& node: nodeTypeList){
             node->calcVelocityData();
-            node->exportMotionDataCSV(motionname);
+            if(this->params.motionDataExport){
+                node->exportMotionDataCSV(motionname, params);
+            }
         }
-
     }
 }
 

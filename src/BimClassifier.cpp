@@ -20,9 +20,7 @@ using namespace MMM;
 
 BimClassifier::BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t_max, BimParameters params)
 {
-    this->scene = scene;
-    this->vel_threshold = params.vel_threshold;
-    this->offset_threshold = params.offset_threshold;
+
     bool unimanual_left = false;
 
     //
@@ -47,7 +45,7 @@ BimClassifier::BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t
             }
         }
         avg_vel_right = avg_vel_right/timestep_counter;
-        if(avg_vel_right.norm() < vel_threshold){ // not moving
+        if(avg_vel_right.norm() < params.vel_threshold){ // not moving
             if(rightGroup.size() == 1){
                 this->category = BimanualLabel::unimanual_left;
                 unimanual_left = true;
@@ -72,7 +70,7 @@ BimClassifier::BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t
         }
 
         avg_vel_left = avg_vel_left/timestep_counter;
-        if(avg_vel_left.norm() < vel_threshold){
+        if(avg_vel_left.norm() < params.vel_threshold){
             if(unimanual_left){
                 this->category = BimanualLabel::no_motion;
             }else{
@@ -161,7 +159,7 @@ BimClassifier::BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t
                     float ang_factor = 100;
                     avg_vel_diff_norm = avg_vel_diff_norm/counter;
                     //avg_vel_diff_norm += std::abs(avg_ang_vel_other-avg_ang_vel_main)*1000;
-                    if(diff_hand_offset < offset_threshold && scene->gethandGroupInteractionListSizeWithoutPadding(t_min) > 0){ //TODO: not yet tested!
+                    if(diff_hand_offset < params.offset_threshold && scene->gethandGroupInteractionListSizeWithoutPadding(t_min) > 0){ //TODO: not yet tested!
                     //if(avg_vel_diff.norm() < vel_equality_threshold){
                     //if(avg_vel_diff_norm < vel_equality_threshold){
                         this->category = BimanualLabel::tightly_coupled_sym;

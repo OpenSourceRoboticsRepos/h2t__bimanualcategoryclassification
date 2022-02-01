@@ -22,7 +22,6 @@ using namespace MMM;
 BimNodeType::BimNodeType(std::string name)
 {
     this->name = std::move(name);
-    //this->groupidentity = MMM::BimNodeType::Group::undefined;
 }
 
 std::string BimNodeType::getGroupidentityAsString(double t)
@@ -40,7 +39,6 @@ std::string BimNodeType::getGroupidentityAsString(double t)
 
 void BimNodeType::calcVelocityData()
 {
-    //std::map<double, Eigen::Vector3f> data;
     std::vector<Eigen::Vector3f> pos;
     std::vector<Eigen::Matrix3f> ori;
     std::vector<float> timesteps;
@@ -52,6 +50,7 @@ void BimNodeType::calcVelocityData()
         ori.push_back(orielement.second);
     }
 
+    // smooth position data with window_size 5
     std::vector<Eigen::Vector3f> means;
     int size = pos.size();
     int window_size = 5;
@@ -60,7 +59,7 @@ void BimNodeType::calcVelocityData()
         int last = i + window_size;
         last = std::min(last, size - 1);
 
-        Eigen::Vector3f sum = Eigen::Vector3f::Zero();// std::accumulate(&pos[i], &pos[i+window_size], Eigen::Vector3f::Zero());
+        Eigen::Vector3f sum = Eigen::Vector3f::Zero();
         int counter = 0;
         for (int j = i; j < last; ++j)
         {
@@ -72,6 +71,7 @@ void BimNodeType::calcVelocityData()
         means.push_back(mean);
     }
 
+    // calculate translational and angular velocities
     for (int i = 0; i < int(means.size()); ++i)
     {
         int bottom = std::max(0, i - 1);
@@ -80,28 +80,22 @@ void BimNodeType::calcVelocityData()
         Eigen::Matrix3f rotdiff = ori[bottom].inverse()*ori[top];
         Eigen::AngleAxisf newAngleAxis(rotdiff);
         this->angvelocities.insert(std::make_pair(timesteps[i], float(newAngleAxis.angle())));
+        // translational velocity
         Eigen::Vector3f posdiff = means[top] - means[bottom];
         float timediff = timesteps[top] - timesteps[bottom];
         this->velocities.insert(std::make_pair(timesteps[i], posdiff/timediff));
     }
-
-
-
 }
 
-void BimNodeType::exportMotionDataCSV(const std::string& motionname)
+void BimNodeType::exportMotionDataCSV(const std::string& motionname, BimParameters params)
 {
-    std::filesystem::path datapath = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/data";
     std::filesystem::path basepath = std::filesystem::current_path();
-    std::filesystem::current_path(datapath);
+    std::filesystem::current_path(params.motion_data_path);
     std::filesystem::create_directory(motionname);
-    std::filesystem::path motionpath = datapath / motionname;
+    std::filesystem::path motionpath = params.motion_data_path / motionname;
     std::filesystem::current_path(basepath);
-    //std::filesystem::path motionpath = datapath / motionname; // mmmtoolsdevelopment
-    //std::filesystem::create_directory(motionpath);
-    //std::cout << datapath << std::endl;
+    // export data for all objects not listed here
     if(this->name != "kinect_azure_right" && this->name != "kinect_azure_front" && this->name != "kinect_azure_left" && this->name != "go_pro" && this->name != "kitchen_sideboard"){
-        //std::string posFileName = datapath.string() + "/data/Motioninformation/" + motionname + "/" + this->name + "_pos.csv";
         std::filesystem::path posFileName = motionpath/ (this->name + "_pos.csv");
         std::ofstream posFile (posFileName.string());
         for(auto pos : positions){

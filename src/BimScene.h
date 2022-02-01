@@ -1,5 +1,4 @@
-#ifndef BIMSCENE_H
-#define BIMSCENE_H
+#pragma once
 
 #include "SemanticObjectRelations.h"
 #include "BimNodeType.h"
@@ -20,9 +19,9 @@ class BimScene
 public:
     /**
      * @brief BimScene
-     * @param sem
-     * @param motions
-     * @param params
+     * @param sem: information about semantic object relations
+     * @param motions: mmm motion to investigate
+     * @param params: struct of parameters needed for full pipeline
      */
     BimScene(SemObjRelationsPtr sem, const MMM::MotionRecordingPtr& motions, BimParameters params);
 
@@ -37,15 +36,12 @@ public:
 
     /**
      * @brief assignGroupIdentities
-     * @param backgroundelements
+     * the nodes are asigned to groups for all time steps under consideration of the set background objects
+     * @param backgroundelements: objects of type background such as wall, table, etc.
      */
     void assignGroupIdentities(const std::vector<std::string>& backgroundelements);
 
-    /**
-     * @brief assignGroupIdentities
-     * @param timestep
-     */
-    void assignGroupIdentities(float timestep);
+
 
     /**
      * @brief assignGroupIdentitiesWithoutPadding
@@ -53,11 +49,26 @@ public:
      */
     void assignGroupIdentitiesWithoutPadding(float timestep);
 
-
-    void printCurrentGroupIdentities(float timestep);
-    void printHandGroupInteractions(float timestep);
+    /**
+     * @brief returnCurrentMembersOfGroup
+     * returns all members of fullgrouplist which are of type group at timestep
+     * @param fullgrouplist
+     * @param group
+     * @param timestep
+     * @return
+     */
     std::vector<MMM::BimNodeTypePtr> returnCurrentMembersOfGroup(const std::vector<BimNodeTypePtr> &fullgrouplist, const MMM::BimNodeType::Group group, float timestep);
+
+    /**
+     * @brief returnCurrentMembersOfGroup
+     * returns all nodes which are of are of type group at timestep
+     * @param group
+     * @param timestep
+     * @return
+     */
     std::vector<MMM::BimNodeTypePtr> returnCurrentMembersOfGroup(const MMM::BimNodeType::Group group, float timestep);
+
+
     void extractMotionInformation(MotionRecording &motions, const std::string& motionname);
     MMM::BimNodeTypePtr getNodebyName(const std::string& name);
 
@@ -86,8 +97,27 @@ public:
         }
         throw std::runtime_error("Timestep out of range");
     }
+    /**
+     * @brief printCurrentGroupIdentities
+     * print group identites of all nodes at timestep
+     * @param timestep
+     */
+    void printCurrentGroupIdentities(float timestep);
+    /**
+     * @brief printHandGroupInteractions
+     * print all nodes in handgGroupInteractionList at timestep
+     * @param timestep
+     */
+    void printHandGroupInteractions(float timestep);
 
 private:
+    /**
+     * @brief assignGroupIdentities
+     * group identities are set for a single timestep
+     * @param timestep
+     */
+    void assignGroupIdentities(float timestep);
+
     MMM::MotionRecordingPtr motions;
     std::map<float, semrel::SpatialGraph> graphs;
     std::map<float, semrel::SpatialGraph> nopadding_graphs;
@@ -98,6 +128,7 @@ private:
     std::vector<float> timestepList;
     std::vector<semrel::SpatialGraph::Vertex> findNeighborsWithRelation(const SemObjRelationsPtr &sem, semrel::SpatialGraph::Vertex vertex);
     bool boundingBoxes;
+    BimParameters params;
 
 };
 
@@ -105,4 +136,3 @@ typedef std::shared_ptr<BimScene> BimScenePtr;
 
 }
 
-#endif // BIMSCENE_H

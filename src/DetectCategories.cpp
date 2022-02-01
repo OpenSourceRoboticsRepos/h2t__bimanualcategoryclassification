@@ -6,7 +6,6 @@
 #include "BimEvaluation.h"
 #include "SlidingClassifier.h"
 #include "HandleMotionsWithoutModel.h"
-//#include "../../common/HandleMotionsWithoutModel.h"
 #include "../MMMSemanticObjectRelations/../common/ApplicationBaseConfiguration.h"
 #include <MMM/Motion/MotionReaderXML.h>
 #include <MMM/Motion/Plugin/ModelPosePlugin/ModelPoseSensor.h>
@@ -26,7 +25,7 @@ using namespace MMM;
 
 
 int main(int argc, char *argv[]) {
-    MMM_INFO << " --- Bimanual Category Detection --- " << std::endl;
+    std::cout << " --- Bimanual Category Detection --- " << std::endl;
     auto* configuration = new MMMBimCategoryDetectionConfiguration();
     if (!configuration->processCommandLine(argc, argv)) {
         MMM_ERROR << "Error while processing command line, aborting..." << std::endl;
@@ -37,13 +36,16 @@ int main(int argc, char *argv[]) {
     struct BimParameters params{};
     params.window_size = 10;
     params.useBoxes = false;  // switch here between using bounding boxes and more precise contacts
+    params.motionDataExport = true; // motion data should be exported
     params.vel_threshold = 20.0;
     params.offset_threshold = 1.0;
     params.defragment_threshold = 0.1;
     params.defragment_threshold_min = 0.02;
     params.padding = 8.0;
     params.padding_min = 3.0;
-
+    params.segmentation_results_path = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/Evaluation";
+    params.motion_data_path = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/data";
+    params.motionDataExport = true;
 
     try {
         MMM::MotionReaderXMLPtr motionReader(new MMM::MotionReaderXML(true, false));
@@ -53,9 +55,11 @@ int main(int argc, char *argv[]) {
         MMM::MotionRecordingPtr motions = motionReader->loadMotionRecording(configuration->inputMotionPath);
 
         // Get spatial relations
-        MMM_INFO << " --- Get spatial relations --- " << std::endl;
-        // create spatial graph
-        double timeFrequency = 1.0 / 100.0; // TODO: Should be calculated!!
+        std::cout << " --- Get spatial relations --- " << std::endl;
+        // Create spatial graph
+        std::cout << " TIMESTEP FREQUENCY " << std::get<0>(motions->getCommonTimestepInterval()) << " " << std::get<1>(motions->getCommonTimestepInterval()) << std::endl;
+
+        double timeFrequency = 1.0 / 100.0; // todo: Should be calculated!!
         bool endEffectors = true;
         SemObjRelationsPtr sem(new SemObjRelations(motions, timeFrequency, endEffectors, params.useBoxes));
 
@@ -69,26 +73,23 @@ int main(int argc, char *argv[]) {
         std::vector<std::string> backgroundobjects;
         backgroundobjects.emplace_back("kitchen_sideboard");
         bimScene->assignGroupIdentities(backgroundobjects);
+        // Print group identites and nodes in handGroupInteractionList at timestep= 0
         bimScene->printCurrentGroupIdentities(0);
         bimScene->printHandGroupInteractions(0);
 
         // Classification
-        MMM_INFO << " --- Get categories --- " << std::endl;
+        std::cout << " --- Get categories --- " << std::endl;
         MMM::SlidingClassifierPtr sliClas = std::make_shared<MMM::SlidingClassifier>(bimScene, params);
         sliClas->classifyWithSlidingWindow();
-        sliClas->printClassificationResults();
         sliClas->getSegmentation(motions);
 
         // Compare results to reference solution
         MMM::MotionRecordingPtr referencemotion = motionReader->loadMotionRecording(referenceMotionPath);
         MMM::BimEvaluationPtr evaluation = std::make_shared<MMM::BimEvaluation>(motions, referencemotion, input.stem(), params);
-        MMM_INFO << "total score: " << evaluation->getTotalScore() << std::endl;
-        evaluation->printScoreCategorywise();
 
-
-
-
-
+        std::cout << " TIMESTEP FREQUENCY " << std::get<0>(motions->getCommonTimestepInterval()) << " " << std::get<1>(motions->getCommonTimestepInterval()) << std::endl;
+        std::cout << " TIMESTEP FREQUENCY " << motions->getFirstMotion()->getTimesteps().at(1) << " " << motions->getFirstMotion()->getTimesteps().at(0) << std::endl;
+        std::cout << " TIMESTEP FREQUENCY " << motions->getFirstMotion()->getTimesteps().at(1) - motions->getFirstMotion()->getTimesteps().at(0) << std::endl;
 
     }
     catch (std::exception const& e)

@@ -1,5 +1,4 @@
-#ifndef BIMEVALUATION_H
-#define BIMEVALUATION_H
+#pragma once
 
 #include "BimClassifier.h"
 #include <MMM/Motion/Motion.h>
@@ -16,9 +15,8 @@ namespace MMM
     class BimEvaluation
     {
     public:
-        // todo: what happens if there is no segmentation
         /**
-         * @brief BimEvaluation
+         * BimEvaluation exports the ground truth data and the results from automatic segmentation as csv files
          * @param motions: current motion previously segmented and classified
          * @param referenceMotions: motion including the ground truth data
          * @param motionname: motionname typically including subject id and motion type
@@ -29,20 +27,8 @@ namespace MMM
         BimEvaluation& operator=(const BimEvaluation&) = delete;
         ~BimEvaluation() {
         }
-        float getTotalScore(){
-            return totalScore;
-        }
-        void printScoreCategorywise();
-        std::map<BimanualLabel,float> occurance;
-        std::map<BimanualLabel,float> scoreCategorywise;
-
-
-    private:
-        float totalScore;
-
 
     };
     typedef std::shared_ptr<BimEvaluation> BimEvaluationPtr;
 
 }
-#endif // BIMEVALUATION_H
