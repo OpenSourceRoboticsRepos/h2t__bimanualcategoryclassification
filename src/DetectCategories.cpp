@@ -3,7 +3,6 @@
 #include "BimNodeType.h"
 #include "BimScene.h"
 #include "BimClassifier.h"
-#include "BimEvaluation.h"
 #include "SlidingClassifier.h"
 #include "ExportResults.h"
 #include "HandleMotionsWithoutModel.h"

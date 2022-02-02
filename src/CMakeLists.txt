@@ -16,8 +16,6 @@ set(SOURCE_FILES
     BimScene.cpp
     BimClassifier.cpp
     SlidingClassifier.cpp
-    #BimEvaluation.cpp
-    HandleMotionsWithoutModel.cpp
     SemanticObjectRelations.cpp
 )
 
@@ -27,7 +25,6 @@ set(HEADER_FILES
     BimScene.h
     BimClassifier.h
     SlidingClassifier.h
-    #BimEvaluation.h
     HandleMotionsWithoutModel.h
     SemanticObjectRelations.h
     BimParameter.h

@@ -1,7 +1,6 @@
 #ifndef EXPORTRESULTS_H
 #define EXPORTRESULTS_H
 #include "BimParameter.h"
-#include "BimEvaluation.h"
 #include <MMM/Motion/Segmentation/AbstractMotionSegment.h>
 #include <MMM/Motion/Segmentation/MotionSegment.h>
 #include <MMM/Motion/Segmentation/Segmentation.h>
