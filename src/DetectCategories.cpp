@@ -56,10 +56,7 @@ int main(int argc, char *argv[]) {
 
         // Get spatial relations
         std::cout << " --- Get spatial relations --- " << std::endl;
-        // Create spatial graph
-        std::cout << " TIMESTEP FREQUENCY " << std::get<0>(motions->getCommonTimestepInterval()) << " " << std::get<1>(motions->getCommonTimestepInterval()) << std::endl;
-
-        double timeFrequency = 1.0 / 100.0; // todo: Should be calculated!!
+        double timeFrequency = 1.0 / 100.0;
         bool endEffectors = true;
         SemObjRelationsPtr sem(new SemObjRelations(motions, timeFrequency, endEffectors, params.useBoxes));
 
@@ -74,8 +71,8 @@ int main(int argc, char *argv[]) {
         backgroundobjects.emplace_back("kitchen_sideboard");
         bimScene->assignGroupIdentities(backgroundobjects);
         // Print group identites and nodes in handGroupInteractionList at timestep= 0
-        bimScene->printCurrentGroupIdentities(0);
-        bimScene->printHandGroupInteractions(0);
+        //bimScene->printCurrentGroupIdentities(0);
+        //bimScene->printHandGroupInteractions(0);
 
         // Classification
         std::cout << " --- Get categories --- " << std::endl;
@@ -86,10 +83,6 @@ int main(int argc, char *argv[]) {
         // Compare results to reference solution
         MMM::MotionRecordingPtr referencemotion = motionReader->loadMotionRecording(referenceMotionPath);
         MMM::BimEvaluationPtr evaluation = std::make_shared<MMM::BimEvaluation>(motions, referencemotion, input.stem(), params);
-
-        std::cout << " TIMESTEP FREQUENCY " << std::get<0>(motions->getCommonTimestepInterval()) << " " << std::get<1>(motions->getCommonTimestepInterval()) << std::endl;
-        std::cout << " TIMESTEP FREQUENCY " << motions->getFirstMotion()->getTimesteps().at(1) << " " << motions->getFirstMotion()->getTimesteps().at(0) << std::endl;
-        std::cout << " TIMESTEP FREQUENCY " << motions->getFirstMotion()->getTimesteps().at(1) - motions->getFirstMotion()->getTimesteps().at(0) << std::endl;
 
     }
     catch (std::exception const& e)

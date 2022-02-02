@@ -68,8 +68,13 @@ public:
      */
     std::vector<MMM::BimNodeTypePtr> returnCurrentMembersOfGroup(const MMM::BimNodeType::Group group, float timestep);
 
-
+    /**
+     * @brief extractMotionInformation: get the motion information for each node, saves data if BimParameters.motionDataExport is set to true
+     * @param motions
+     * @param motionname
+     */
     void extractMotionInformation(MotionRecording &motions, const std::string& motionname);
+
     MMM::BimNodeTypePtr getNodebyName(const std::string& name);
 
     int gethandGroupInteractionListSize(float t){
@@ -83,9 +88,13 @@ public:
         float t = getNearestTimestep(timestep);
         return handGroupInteractionLists.at(t);
     }
-    std::vector<MMM::BimNodeTypePtr> findNeighborsWithContact(std::string node_name, float t);
 
 
+    /**
+     * @brief getNearestTimestep: assignes given timestep to the closest timestep in timestepList
+     * @param timestep
+     * @return closest timestep in timesteplist
+     */
     float getNearestTimestep(float timestep){
         auto it = std::lower_bound(timestepList.begin(), timestepList.end(), timestep);
         auto prev = std::prev(it);
@@ -117,18 +126,32 @@ private:
      * @param timestep
      */
     void assignGroupIdentities(float timestep);
+    /**
+     * @brief findNeighborsWithRelation
+     * @param sem: semantic object relations for motions
+     * @param vertex in graph corresponds to node
+     * @return vertices which are in contact with quired vertex
+     */
+    std::vector<semrel::SpatialGraph::Vertex> findNeighborsWithRelation(const SemObjRelationsPtr &sem, semrel::SpatialGraph::Vertex vertex);
 
+
+    /// Parameters used in complete category detection pipeline
+    BimParameters params;
+    /// Input motion
     MMM::MotionRecordingPtr motions;
+    /// Semantic object relations for motions
+    SemObjRelationsPtr sem;
+    /// Including the timesteps of the motion
+    std::vector<float> timestepList;
+    /// List of all nodes included in the scene
+    std::vector<MMM::BimNodeTypePtr> nodeTypeList;
+    /// Contact graphs for each timestep
     std::map<float, semrel::SpatialGraph> graphs;
     std::map<float, semrel::SpatialGraph> nopadding_graphs;
-    std::map<float, std::vector<MMM::BimNodeTypePtr>> nopadding_handGroupInteractionLists;
-    SemObjRelationsPtr sem;
+    /// Nodes of the two hand groups which are in contact with each other for each timestep
     std::map<float, std::vector<MMM::BimNodeTypePtr>> handGroupInteractionLists;
-    std::vector<MMM::BimNodeTypePtr> nodeTypeList;
-    std::vector<float> timestepList;
-    std::vector<semrel::SpatialGraph::Vertex> findNeighborsWithRelation(const SemObjRelationsPtr &sem, semrel::SpatialGraph::Vertex vertex);
-    bool boundingBoxes;
-    BimParameters params;
+    std::map<float, std::vector<MMM::BimNodeTypePtr>> nopadding_handGroupInteractionLists;
+
 
 };
 

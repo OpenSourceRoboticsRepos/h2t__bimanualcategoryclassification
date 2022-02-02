@@ -81,6 +81,7 @@ void SlidingClassifier::getSegmentation(const MMM::MotionRecordingPtr& motions)
 
     // create result map
     std::string prevCategoryName;
+    std::map<double, std::string> segmentation;
     for(auto & segCategorie : segCategories){
         if(prevCategoryName.empty()){
             prevCategoryName = segCategorie.second._to_string();
@@ -94,38 +95,38 @@ void SlidingClassifier::getSegmentation(const MMM::MotionRecordingPtr& motions)
 
     // put in MMM segment type
     MMM::MotionRecordingSegmentPtr mosegment(new MMM::MotionRecordingSegment(motions));
-    MMM::MotionSegmentationPtr fullSegmentation(new MMM::MotionSegmentation(mosegment, MotionSegmentation::MANUAL_SEGMENTATION_TYPE));
+    MMM::MotionSegmentationPtr fullSegmentation(new MMM::MotionSegmentation(mosegment, "BimanualCategoryDetection"));
     first = true;
     float prevStart;
     std::string prevName;
-
     for (const auto& element: segmentation){
         if(first){
             prevStart = element.first;
             prevName = element.second;
             first = false;
         }else{
-            MMM::MotionSegmentPtr subseg = fullSegmentation->addSegment(prevStart, element.first, prevName);
-            auto annotations = subseg->getDerivedAnnotations<BimanualAnnotation>();
+            MMM::MotionSegmentPtr subseg = fullSegmentation->addSegment(prevStart, element.first);
             auto annotation = std::make_shared<BimanualAnnotation>(BimanualLabel::_from_string(prevName.c_str()));
             subseg->addAnnotation(annotation);
             prevStart = element.first;
             prevName = element.second;
+
         }
 
     }
     MMM::MotionSegmentPtr subseg = fullSegmentation->addSegment(prevStart, timesteps.back());
-    auto annotations = subseg->getDerivedAnnotations<BimanualAnnotation>();
     auto annotation = std::make_shared<BimanualAnnotation>(BimanualLabel::_from_string(prevName.c_str()));
     subseg->addAnnotation(annotation);
 
     mosegment->addSegmentation(fullSegmentation);
     motions->setMotionSegment(mosegment);
 
+
+
         try {
             motions->saveXML(motions->getOriginFilePath().parent_path().parent_path()/ "OutputData" / (getTimeAsString() + "_" + motions->getOriginFilePath().filename().string()));
         } catch (MMM::Exception::MMMException &e) {
-            MMM_ERROR << "Saving motion failed: " << e.what() << std::endl;
+            std::cout << "Saving motion failed: " << e.what() << std::endl;
         }
 
 

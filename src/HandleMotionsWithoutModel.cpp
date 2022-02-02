@@ -31,19 +31,19 @@ void handleMissingModelFilePath(std::filesystem::path &modelFilePath) {
 
     if (modelFilePath.generic_string().find("mmm.xml") != std::string::npos && MMM::xml::isValid(mmmDefaultFilePath)) {
         modelFilePath = mmmDefaultPath;
-        MMM_INFO << "Loading missing mmm model file from default path '" + mmmDefaultPath.generic_string() + "'" << std::endl;
+        std::cout << "Loading missing mmm model file from default path '" + mmmDefaultPath.generic_string() + "'" << std::endl;
     } else if (MMM::xml::isValid(objectDefaultPath)) {
         modelFilePath = objectDefaultPath;
-        MMM_INFO << "Loading missing object model file from default path '" + objectDefaultPath.generic_string() + "'" << std::endl;
+        std::cout << "Loading missing object model file from default path '" + objectDefaultPath.generic_string() + "'" << std::endl;
     } else if (MMM::xml::isValid(objectDefaultPath2)) {
         modelFilePath = objectDefaultPath2;
-        MMM_INFO << "Loading missing object model file from default path '" + objectDefaultPath2.generic_string() + "'" << std::endl;
+        std::cout << "Loading missing object model file from default path '" + objectDefaultPath2.generic_string() + "'" << std::endl;
     } else if (MMM::xml::isValid(objectDefaultPath3)) {
         modelFilePath = objectDefaultPath3;
-        MMM_INFO << "Loading missing object model file from default path '" + objectDefaultPath3.generic_string() + "'" << std::endl;
+        std::cout << "Loading missing object model file from default path '" + objectDefaultPath3.generic_string() + "'" << std::endl;
     } else if (MMM::xml::isValid(objectDefaultPath4)) {
         modelFilePath = objectDefaultPath4;
-        MMM_INFO << "Loading missing object model file from default path '" + objectDefaultPath4.generic_string() + "'" << std::endl;
+        std::cout << "Loading missing object model file from default path '" + objectDefaultPath4.generic_string() + "'" << std::endl;
     }else {
         QSettings settings;
         QString storedSearchPath = "model/searchpath/" + QString::fromStdString(fileName);

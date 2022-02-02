@@ -56,7 +56,7 @@ public:
 
     void print()
     {
-        MMM_INFO << "*** Bimanual Category Detection ***" << std::endl;
+        std::cout << "*** Bimanual Category Detection ***" << std::endl;
         std::cout << "Input motion: " << inputMotionPath << std::endl;
         std::cout << "Output motion: " << outputDir << std::endl;
     }

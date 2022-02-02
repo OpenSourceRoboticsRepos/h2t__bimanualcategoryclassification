@@ -26,20 +26,20 @@ BimScene::BimScene(SemObjRelationsPtr semRel, const MotionRecordingPtr& motions,
 {
     this->motions = motions;
     this->sem = std::move(semRel);
-    this->boundingBoxes = params.useBoxes;
+    //this->boundingBoxes = params.useBoxes;
     this->params = params;
 
-    MMM_INFO << "----------------In create scene -----------------" << motions->getCommonMinTimestep() << " " << std::endl;
-    float maxTimestep = motions->getFirstMotion()->getMaxTimestep();
+    //float maxTimestep = motions->getFirstMotion()->getMaxTimestep();
     timestepList = motions->getReferenceModelMotion()->getTimesteps();
-    std::cout << timestepList.at(0) << "  " << timestepList.at(timestepList.size()-1) << std::endl;
+    /*std::cout << timestepList.at(0) << "  " << timestepList.at(timestepList.size()-1) << std::endl;
     for(const MMM::MotionPtr& motion : *motions){
         if(motion->getMaxTimestep() > maxTimestep){
             maxTimestep = motion->getMaxTimestep();
         }
-    }
+    }*/
 
-    if(boundingBoxes){
+    // Creating contact graphs
+    if(params.useBoxes){
         for(float timestep : timestepList){
             semrel::SpatialGraph graph;
             graph = sem->evaluateSpatialRelations(timestep, 1);
@@ -50,24 +50,10 @@ BimScene::BimScene(SemObjRelationsPtr semRel, const MotionRecordingPtr& motions,
         }
 
     }else{
-#if 1
-        //graphs = sem->getSpatialGraphsFromContactRelation();
         graphs = sem->getSpatialGraphsFromContactRelationForInflation(params.padding);
         nopadding_graphs = sem->getSpatialGraphsFromContactRelationForInflation(params.padding_min);
-#else
-        for(float timestep : timestepList){
-            semrel::SpatialGraph graph;
-            graph = sem->getSpatialGraphsFromContactRelation(timestep);
-            const semrel::SpatialRelations filter({ semrel::SpatialRelations::Type::contact,
-                                                    semrel::SpatialRelations::Type::dynamic_stable});
-            semrel::SpatialGraph contacts_graph = graph.filtered(filter);
-            graphs.insert(std::make_pair(timestep, contacts_graph));
-       }
-#endif
+
     }
-
-        // Keep only edges with certain relations
-
 
     //all nodes need to be present at the beginning
     for(semrel::SpatialGraph::Vertex m: graphs.begin()->second.vertices()){
@@ -79,12 +65,12 @@ BimScene::BimScene(SemObjRelationsPtr semRel, const MotionRecordingPtr& motions,
 
 void BimScene::assignGroupIdentities(const std::vector<std::string>& backgroundelements)
 {
-    float maxTimestep = motions->getFirstMotion()->getMaxTimestep();
+    /*float maxTimestep = motions->getFirstMotion()->getMaxTimestep();
     for(const MMM::MotionPtr& motion : *motions){
         if(motion->getMaxTimestep() > maxTimestep){
             maxTimestep = motion->getMaxTimestep();
         }
-    }
+    }*/
     for(const std::string& name: backgroundelements){
         for(float timestep : timestepList){
             nodeTypeList.at(sem->getShapeID(name))->groupidentities[timestep] = MMM::BimNodeType::Group::background;
@@ -143,7 +129,6 @@ void BimScene::assignGroupIdentities(float timestep)
 
         auto member_vertex = graph.vertex(shapeID);
         std::vector<semrel::SpatialGraph::Vertex> vertexNeighborListRight = findNeighborsWithRelation(sem, member_vertex);
-        MMM_INFO << "vertexNeighborListRight.size() = " << vertexNeighborListRight.size();
 
         for(const MMM::BimNodeTypePtr& element: rightListOld){
             if(element->name != "right_hand"){
@@ -207,7 +192,6 @@ void BimScene::assignGroupIdentities(float timestep)
 
             auto member_vertex = graph.vertex(shapeID);
             std::vector<semrel::SpatialGraph::Vertex> vertexNeighborListRight = findNeighborsWithRelation(sem, member_vertex);
-            MMM_INFO << "vertexNeighborListRight.size() = " << vertexNeighborListRight.size();
             for(auto vertex: vertexNeighborListRight){
                 BimNodeType::Group& group = nodeTypeList.at(vertex.attrib().objectID)->groupidentities[timestep];
                 if (group == MMM::BimNodeType::Group::undefined){
@@ -215,8 +199,7 @@ void BimScene::assignGroupIdentities(float timestep)
                     addedNewVertex = true;
                 }else if(group == MMM::BimNodeType::Group::right_hand){
                     if(std::find(handGroupInteractionList.begin(), handGroupInteractionList.end(), nodeTypeList.at(vertex.attrib().objectID)) == handGroupInteractionList.end()){
-                        handGroupInteractionList.push_back(nodeTypeList.at(vertex.attrib().objectID));
-                        // evaluate Interaction contact
+
                     }
                 }
             }
@@ -225,7 +208,6 @@ void BimScene::assignGroupIdentities(float timestep)
             ShapeID shapeID(sem->getShapeID(member->name));
             auto member_vertex = graphs[timestep].vertex(shapeID);
             std::vector<semrel::SpatialGraph::Vertex> vertexNeighborListLeft = findNeighborsWithRelation(sem, member_vertex);
-            MMM_INFO << "vertexNeighborListLeft.size() = " << vertexNeighborListLeft.size();
             for(auto vertex: vertexNeighborListLeft){
                 BimNodeType::Group& group = nodeTypeList.at(vertex.attrib().objectID)->groupidentities[timestep];
                 if (group == MMM::BimNodeType::Group::undefined){
@@ -234,7 +216,6 @@ void BimScene::assignGroupIdentities(float timestep)
                 }else if(group == MMM::BimNodeType::Group::left_hand){
                     if(std::find(handGroupInteractionList.begin(), handGroupInteractionList.end(), nodeTypeList.at(vertex.attrib().objectID)) == handGroupInteractionList.end()){
                         handGroupInteractionList.push_back(nodeTypeList.at(vertex.attrib().objectID));
-                        // evaluate Interaction contact
                     }
                 }
             }
@@ -242,7 +223,6 @@ void BimScene::assignGroupIdentities(float timestep)
 
 
     }
-    std::cout << "C" << std::endl;
     for(const MMM::BimNodeTypePtr& m: nodeTypeList){
         if (m->groupidentities[timestep] == MMM::BimNodeType::Group::undefined){
             m->groupidentities[timestep] = MMM::BimNodeType::Group::scene;
@@ -264,7 +244,6 @@ void BimScene::printCurrentGroupIdentities(float t)
 void BimScene::printHandGroupInteractions(float t)
 {
     t = getNearestTimestep(t);
-    MMM_INFO << "Element for hand group interaction" << std::endl;
     for(const MMM::BimNodeTypePtr& m: handGroupInteractionLists[t]){
         std::cout << m->name << " has group identity: " << m->getGroupidentityAsString(t) << std::endl;//<< std::string(m->groupidentity);
     }
@@ -290,7 +269,6 @@ void BimScene::extractMotionInformation(MMM::MotionRecording& motions, const std
             if (motion->hasSensor(ModelPoseSensor::TYPE) && motion->hasSensor(KinematicSensor::TYPE)) {
                 // look for node to human
                 motion->initializeModel(robot, t); // updates robot
-                // todo: bad procedure should be capsuled
                 currentNode = getNodebyName("left_hand");
                 currentNode->positions.insert(std::make_pair(t, robot->getRobotNode("Hand L TCP")->getGlobalPosition()));
                 currentNode->orientations.insert(std::make_pair(t, robot->getRobotNode("Hand L TCP")->getGlobalOrientation()));
@@ -312,26 +290,6 @@ void BimScene::extractMotionInformation(MMM::MotionRecording& motions, const std
     }
 }
 
-
-std::vector<MMM::BimNodeTypePtr> BimScene::findNeighborsWithContact(std::string node_name, float t)
-{
-    float nearestT = getNearestTimestep(t);
-    auto& graph = graphs.at(nearestT);
-    ShapeID shapeID(sem->getShapeID(std::move(node_name)));
-    if (!graph.hasVertex(shapeID))
-    {
-        throw std::runtime_error("Graph does not have shape with ID " + std::to_string(shapeID));
-    }
-    std::vector<semrel::SpatialGraph::Vertex> neighborNodes = findNeighborsWithRelation(sem, graph.vertex(shapeID));
-
-    std::vector<MMM::BimNodeTypePtr> result;
-    result.reserve(neighborNodes.size()); for(semrel::SpatialGraph::Vertex vertex: neighborNodes){
-        // check for contact
-        result.push_back(nodeTypeList.at(vertex.attrib().objectID));
-    }
-    return result;
-}
-
 BimNodeTypePtr BimScene::getNodebyName(const std::string& name)
 {
     for (BimNodeTypePtr member: nodeTypeList){
@@ -351,23 +309,21 @@ std::vector<BimNodeTypePtr> BimScene::returnCurrentMembersOfGroup(BimNodeType::G
 
 std::vector<SpatialGraph::Vertex> BimScene::findNeighborsWithRelation(const SemObjRelationsPtr &sem, SpatialGraph::Vertex vertex)
 {
-    MMM_INFO << "Finds neighbors with certain relation" << std::endl;
+    // Finds neighbors with certain relation
     auto outEdges = vertex.outEdges();
     auto& attrib = vertex.attrib();
     std::string name = sem->getMotionName(attrib.objectID);
     std::vector<semrel::SpatialGraph::Vertex> vertexNeighborList;
     for (semrel::SpatialGraph::Edge edge : outEdges)
     {
-        //MMM_INFO << "Checking: " << sem->getMotionName(int(edge.target().attrib().objectID)) << std::endl;
         if (edge.attrib().relations.get(semrel::SpatialRelations::Type::contact))
         {
             semrel::SpatialGraph::Vertex target = edge.target();
             vertexNeighborList.push_back(target);
-            MMM_INFO << "Has contact with: " << sem->getMotionName(int(target.attrib().objectID)) << std::endl; // not completely sure if this works
         }
     }
     if(vertexNeighborList.empty()){
-        MMM_ERROR << "No neighbors with this relation" << std::endl;
+        std::cout << "No neighbors with this relation" << std::endl;
     }
     return vertexNeighborList;
 }
@@ -417,7 +373,6 @@ void BimScene::assignGroupIdentitiesWithoutPadding(float timestep)
 
         auto member_vertex = graph.vertex(shapeID);
         std::vector<semrel::SpatialGraph::Vertex> vertexNeighborListRight = findNeighborsWithRelation(sem, member_vertex);
-        MMM_INFO << "vertexNeighborListRight.size() = " << vertexNeighborListRight.size();
 
         for(const MMM::BimNodeTypePtr& element: rightListOld){
             if(element->name != "right_hand"){
@@ -455,12 +410,6 @@ void BimScene::assignGroupIdentitiesWithoutPadding(float timestep)
     }
 
 
-
-
-
-
-    std::cout << "Find neighbor vertices" << std::endl;
-
     auto& handGroupInteractionList = nopadding_handGroupInteractionLists[timestep];
     handGroupInteractionList.clear();
     bool addedNewVertex = true;
@@ -487,7 +436,6 @@ void BimScene::assignGroupIdentitiesWithoutPadding(float timestep)
 
             auto member_vertex = graph.vertex(shapeID);
             std::vector<semrel::SpatialGraph::Vertex> vertexNeighborListRight = findNeighborsWithRelation(sem, member_vertex);
-            MMM_INFO << "vertexNeighborListRight.size() = " << vertexNeighborListRight.size();
             for(auto vertex: vertexNeighborListRight){
                 BimNodeType::Group& group = nodeTypeList.at(vertex.attrib().objectID)->groupidentities[timestep];
                 if (group == MMM::BimNodeType::Group::undefined){
@@ -496,7 +444,6 @@ void BimScene::assignGroupIdentitiesWithoutPadding(float timestep)
                 }else if(group == MMM::BimNodeType::Group::right_hand){
                     if(std::find(handGroupInteractionList.begin(), handGroupInteractionList.end(), nodeTypeList.at(vertex.attrib().objectID)) == handGroupInteractionList.end()){
                         handGroupInteractionList.push_back(nodeTypeList.at(vertex.attrib().objectID));
-                        // evaluate Interaction contact
                     }
                 }
             }
@@ -505,7 +452,6 @@ void BimScene::assignGroupIdentitiesWithoutPadding(float timestep)
             ShapeID shapeID(sem->getShapeID(member->name));
             auto member_vertex = nopadding_graphs[timestep].vertex(shapeID);
             std::vector<semrel::SpatialGraph::Vertex> vertexNeighborListLeft = findNeighborsWithRelation(sem, member_vertex);
-            MMM_INFO << "vertexNeighborListLeft.size() = " << vertexNeighborListLeft.size();
             for(auto vertex: vertexNeighborListLeft){
                 BimNodeType::Group& group = nodeTypeList.at(vertex.attrib().objectID)->groupidentities[timestep];
                 if (group == MMM::BimNodeType::Group::undefined){
@@ -514,15 +460,12 @@ void BimScene::assignGroupIdentitiesWithoutPadding(float timestep)
                 }else if(group == MMM::BimNodeType::Group::left_hand){
                     if(std::find(handGroupInteractionList.begin(), handGroupInteractionList.end(), nodeTypeList.at(vertex.attrib().objectID)) == handGroupInteractionList.end()){
                         handGroupInteractionList.push_back(nodeTypeList.at(vertex.attrib().objectID));
-                        // evaluate Interaction contact
                     }
                 }
             }
         }
-
-
     }
-    std::cout << "C" << std::endl;
+
     for(const MMM::BimNodeTypePtr& m: nodeTypeList){
         if (m->groupidentities[timestep] == MMM::BimNodeType::Group::undefined){
             m->groupidentities[timestep] = MMM::BimNodeType::Group::scene;

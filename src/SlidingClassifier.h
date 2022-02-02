@@ -57,7 +57,7 @@ private:
     MMM::BimScenePtr scene;
     /// Categories for each timestep
     std::vector<MMM::BimClassifierPtr> categories;
-    std::map<double, std::string> segmentation;
+    /// including the start timestep and label of each segment
     std::vector<std::pair<double, BimanualLabel>> segCategories;
 
 

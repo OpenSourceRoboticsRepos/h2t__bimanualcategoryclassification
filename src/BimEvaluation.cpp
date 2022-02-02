@@ -32,6 +32,7 @@ MMM::BimEvaluation::BimEvaluation(const MMM::MotionRecordingPtr& motions, const 
     MMM::MotionRecordingSegmentPtr mosegment_ref = referenceMotions->getSegment();
     MMM::MotionSegmentationList mosegmentationList_ref = mosegment_ref->getSegmentations();
     std::map<float, MotionSegmentPtr> currentSegmentMap_ref;
+    bool gotSegmentation = false;
     for(const MotionSegmentationPtr& segmentation: mosegmentationList_ref){
         auto annList = segmentation->getLastSegment()->getDerivedAnnotations<BimanualAnnotation>();
         if(!annList.empty()){
@@ -41,10 +42,12 @@ MMM::BimEvaluation::BimEvaluation(const MMM::MotionRecordingPtr& motions, const 
                std::cout << segment.first;
                auto annotationList = segment.second->getDerivedAnnotations<BimanualAnnotation>();
            }
-        }else{
-            throw std::runtime_error("Reference segmentation for " + mosegment->getName() + "is not valid");
-        }
+           gotSegmentation = true;
+       }
 
+    }
+    if(!gotSegmentation){
+        throw std::runtime_error("Reference segmentation for " + mosegment->getName() + "is not valid");
     }
 
     // export long lists for python analysis

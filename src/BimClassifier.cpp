@@ -21,12 +21,11 @@ using namespace MMM;
 BimClassifier::BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t_max, BimParameters params)
 {
 
+    //
+    // unimanual/ bimanual for loose coupling
+    // classifies: unimanual_left, unimanual_right, no_motion, loosely_coupled
+    //
     bool unimanual_left = false;
-
-    //
-    // unimanual/ bimanual
-    // classifies: unimanual_left, unimanual_right, no_motion
-    //
     if (scene->gethandGroupInteractionListSize(t_min) == 0){  // no hand group interaction
         Eigen::Vector3f avg_vel_right = Eigen::Vector3f::Zero();;
         int timestep_counter = 0;
@@ -85,10 +84,11 @@ BimClassifier::BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t
             this->category = BimanualLabel::loosely_coupled;
         }
     }
+
     //
-    // loosely coupled/ tightly coupled
+    // different categories of tight coupling
+    // classifies: tightly_coupled_asym_r, tightly_coupled_asym_l, tightly_coupled_sym
     //
-    // if not already part of other group
     else{
             // get element of hand group interaction list which has contact which belongs to group left_hand
             std::vector<MMM::BimNodeTypePtr> leftHandgroupInteraction = scene->returnCurrentMembersOfGroup(
@@ -100,7 +100,6 @@ BimClassifier::BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t
             std::string otherHandName;
             BimanualLabel mainCategory = BimanualLabel::undefined;
             BimanualLabel otherCategory = BimanualLabel::undefined;
-
 
 
             if (!rightHandgroupInteraction.empty())
@@ -158,13 +157,9 @@ BimClassifier::BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t
                     avg_ang_vel_main = avg_ang_vel_main/counter;
                     float ang_factor = 100;
                     avg_vel_diff_norm = avg_vel_diff_norm/counter;
-                    //avg_vel_diff_norm += std::abs(avg_ang_vel_other-avg_ang_vel_main)*1000;
                     if(diff_hand_offset < params.offset_threshold && scene->gethandGroupInteractionListSizeWithoutPadding(t_min) > 0){ //TODO: not yet tested!
-                    //if(avg_vel_diff.norm() < vel_equality_threshold){
-                    //if(avg_vel_diff_norm < vel_equality_threshold){
                         this->category = BimanualLabel::tightly_coupled_sym;
                     }else if((avg_abs_vel_main.norm() + ang_factor*avg_ang_vel_main) < (avg_abs_vel_other.norm() + ang_factor*avg_ang_vel_other)){
-                      //}else if((avg_abs_vel_main.norm()) < (avg_abs_vel_other.norm())){
                         // determine dominant hand
                         this->category = otherCategory;
                     }else{

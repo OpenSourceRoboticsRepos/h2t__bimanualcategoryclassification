@@ -48,21 +48,20 @@ SemObjRelations::SemObjRelations(const MMM::MotionRecordingPtr& motions, double 
 
     for (const MMM::MotionPtr& motion : *motions) {
         if (!motion->getModel()) {
-            MMM_INFO << "Ignoring motion " << motion->getName() << " because it has no model" << std::endl;
+            std::cout << "Ignoring motion " << motion->getName() << " because it has no model" << std::endl;
             continue;
         }
-        MMM_INFO << motion->getName();
-        //todo here!!
+        //std::cout << motion->getName();
         auto robot = motion->getModel()->cloneScaling();
 
         robot->reloadVisualizationFromXML();
-        MMM_INFO << "Robot filename: " << robot->getFilename();
+        //std::cout << "Robot filename: " << robot->getFilename();
 
         if (!motion->getActuatedJointNames().empty()) {
             if (endEffectors) {
                 std::vector<std::pair<std::string, std::string>> endEffectorNames =
                     //{};
-                    {std::make_pair("Hand L Root", "left_hand"), std::make_pair("Hand R Root", "right_hand")}; // TODO ONLY MMM!
+                    {std::make_pair("Hand L Root", "left_hand"), std::make_pair("Hand R Root", "right_hand")};
                 for (float timestep : timesteps) {
                     motion->initializeModel(robot, timestep);
 
@@ -220,9 +219,8 @@ std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelati
     bool firsttimestep = true;
     std::vector<semrel::Shape*> currentObjects;
     long id = 0;
-    // Create shapes here once and update object references later
 
-    //float inflateModelsInMM = 20.0f;
+    // Create shapes here once and update object references later
 
     for (const MMM::MotionPtr& motion : *motions)
     {
@@ -257,7 +255,6 @@ std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelati
 
 
     for(float timestep : timesteps)
-    //float timestep = timesteps[0];
     {
         int motionIndex = 0;
         for (const MMM::MotionPtr& motion : *motions)
@@ -266,19 +263,16 @@ std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelati
                 continue;
             }
 
-            VirtualRobot::RobotPtr robot = motion->getModel();//ourRobots[motionIndex];
+            VirtualRobot::RobotPtr robot = motion->getModel();
             ++motionIndex;
             motion->initializeModel(robot, timestep);
         }
         ShapeMap shapeMap = toShapeMap(currentObjects);
         semrel::ContactPointList contactPoints = calculateContactPoints(currentObjects);
         ContactGraph cgraph = semrel::buildContactGraph(contactPoints, shapeMap);
-        //std::cout << "[" << timestep << "]: \n" << cgraph;
-
 
 
         //after evaluate contact relations
-
         auto it = getIt(timestep);
         std::vector<semrel::Shape*> objects = it->second;
         shapeMap = toShapeMap(objects);
@@ -332,16 +326,14 @@ ContactGraph SemObjRelations::evaluateContactRelations(double t)
     for (const MMM::MotionPtr& motion : *motions)
     {
         if (!motion->getModel()) {
-            MMM_INFO << "Ignoring motion " << motion->getName() << " because it has no model" << std::endl;
+            std::cout << "Ignoring motion " << motion->getName() << " because it has no model" << std::endl;
             continue;
         }
-        MMM_INFO << motion->getName() << std::endl;
-
         VirtualRobot::RobotPtr robot = motion->getModel();
         objectRobots.push_back(robot);
 
         robot->reloadVisualizationFromXML();
-        MMM_INFO << "Robot filename: " << robot->getFilename() << std::endl;
+        //std::cout << "Robot filename: " << robot->getFilename() << std::endl;
 
         // TODO: Check whether t is in timestep list
         motion->initializeModel(robot, t);
@@ -355,7 +347,6 @@ ContactGraph SemObjRelations::evaluateContactRelations(double t)
             for (unsigned int i = 0; i < endEffectorNames.size(); i++) {
                 auto endEffectorNode = robot->getRobotNode(endEffectorNames[i].first);
                 currentObjects.push_back(new SimoxObjectShape(endEffectorNode, id + i, endEffectorNames[i].second, motion->getName()));
-                //std::unique_ptr<SimoxObjectShape> shape = std::make_unique<SimoxObjectShape>(new SimoxObjectShape(endEffectorNode, id + i, endEffectorNames[i].second, motion->getName()));
             }
             id += endEffectorNames.size();
 
@@ -366,14 +357,12 @@ ContactGraph SemObjRelations::evaluateContactRelations(double t)
             id += 1;
         }
     }
-    MMM_INFO << "Calculating current contacts for no. of objects: " << currentObjects.size() << std::endl;
-
     ShapeMap shapeMap = toShapeMap(currentObjects);
-
+    /*std::cout << "Calculating current contacts for no. of objects: " << currentObjects.size() << std::endl;
     for (auto& pair : shapeMap)
     {
-        MMM_INFO << "ShapeMap[" << pair.first << "]: " << pair.second->getID() << std::endl;
-    }
+        std::cout << "ShapeMap[" << pair.first << "]: " << pair.second->getID() << std::endl;
+    }*/
 
     semrel::ContactPointList contactPoints = calculateContactPoints(currentObjects);
     return semrel::buildContactGraph(contactPoints, shapeMap);
@@ -431,38 +420,6 @@ semrel::ContactPointList SemObjRelations::calculateContactPoints(std::vector<sem
                     result.emplace_back(&shapeA, &shapeB, Eigen::Vector3f::Zero(), Eigen::Vector3f::Zero());
                 }
             }
-#if 1
-#else
-            VirtualRobot::MultiCollisionResult collisions = collisionChecker->checkMultipleCollisions(collModelA, collModelB);
-
-            //auto& facesA = collModelA->getTriMeshModel()->faces;
-            auto& facesB = collModelB->getTriMeshModel()->faces;
-            auto& normalsB = collModelB->getTriMeshModel()->normals;
-            for (VirtualRobot::SingleCollisionPair const& collision : collisions.pairs)
-            {
-                //VirtualRobot::MathTools::TriangleFace const& faceOnA = facesA.at(collision.id1);
-                VirtualRobot::MathTools::TriangleFace const& faceOnB = facesB.at(collision.id2);
-
-                Eigen::Vector3f globalPointOnB = collision.contact2;
-
-                Eigen::Vector3f localNormalOnB;
-                if (faceOnB.idNormal1 == UINT_MAX)
-                {
-                    localNormalOnB = poseB.linear() * faceOnB.normal;
-                }
-                else
-                {
-                    Eigen::Vector3f n1B = normalsB[faceOnB.idNormal1];
-                    Eigen::Vector3f n2B = normalsB[faceOnB.idNormal2];
-                    Eigen::Vector3f n3B = normalsB[faceOnB.idNormal3];
-
-                    localNormalOnB = (n1B + n2B + n3B).normalized();
-                }
-                Eigen::Vector3f globalNormalOnB = poseB.linear() * localNormalOnB;
-
-                result.emplace_back(&shapeA, &shapeB, globalPointOnB, globalNormalOnB);
-            }
-#endif
         }
     }
 
