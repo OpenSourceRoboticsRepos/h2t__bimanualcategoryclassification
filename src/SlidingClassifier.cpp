@@ -49,7 +49,6 @@ void SlidingClassifier::classifyWithSlidingWindow()
     }
     categories.clear();
     for(int i = 0; i < (int(timesteps.size())-this->params.windowSize-1); i++){
-        //MMM::BimClassifierPtr classifier = std::make_shared<MMM::BimClassifier>(scene, timesteps[i], timesteps[i+this->params.windowSize], params);
         BimanualLabel category = SlidingClassifier::classifyWindow(scene, timesteps[i], timesteps[i+this->params.windowSize]);
         categories.push_back(category);
     }

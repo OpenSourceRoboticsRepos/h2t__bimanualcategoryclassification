@@ -2,9 +2,8 @@
 #include "BimParameter.h"
 #include "BimScene.h"
 #include "BimNode.h"
-#include "BimClassifier.h"
 #include "../MMMSemanticObjectRelations/SemanticObjectRelations.h"
-
+#include <MMM/Motion/Annotation/BimanualLabel/BimanualAnnotation.h>
 #include <MMM/Motion/Motion.h>
 #include <SemanticObjectRelations/Shapes/shape_containers.h>
 #include <SemanticObjectRelations/Spatial/SpatialGraph.h>
@@ -51,7 +50,7 @@ public:
 
 
 private:
-    BimanualLabel classifyWindow(const MMM::BimScene* scene, float t_min, float t_max);
+    MMM::BimanualLabel classifyWindow(const MMM::BimScene* scene, float t_min, float t_max);
     /// Struct including parameters for complete pipeline
     BimParameters params{};
     /// Scene graph for each timestep of the motion

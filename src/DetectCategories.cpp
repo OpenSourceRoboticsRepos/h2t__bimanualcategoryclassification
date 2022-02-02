@@ -2,7 +2,6 @@
 #include "DetectCategoriesConfiguration.h"
 #include "BimNode.h"
 #include "BimScene.h"
-#include "BimClassifier.h"
 #include "SlidingClassifier.h"
 #include "ExportResults.h"
 #include "HandleMotionsWithoutModel.h"
