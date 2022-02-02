@@ -24,11 +24,23 @@
 using namespace MMM;
 
 
+void checkBimanualCategoryDetectionParameters(BimParameters params){
+    // check if set
+
+    // check if path is valid
+    if(!std::filesystem::exists(params.segmentation_results_path)){
+        throw std::runtime_error("No valid path for segmentation_results_path set");
+    }
+    if(!std::filesystem::exists(params.motion_data_path)){
+        throw std::runtime_error("No valid path for motion_data_path set");
+    }
+}
+
 int main(int argc, char *argv[]) {
     std::cout << " --- Bimanual Category Detection --- " << std::endl;
     auto* configuration = new MMMBimCategoryDetectionConfiguration();
     if (!configuration->processCommandLine(argc, argv)) {
-        MMM_ERROR << "Error while processing command line, aborting..." << std::endl;
+        std::cout << "Error while processing command line, aborting..." << std::endl;
         return -1;
     }
 
@@ -53,6 +65,9 @@ int main(int argc, char *argv[]) {
         std::filesystem::path motionInputPath = configuration->inputMotionPath;
         std::filesystem::path referenceMotionPath = motionInputPath.parent_path().parent_path() / "Manual" / motionInputPath.filename();
         MMM::MotionRecordingPtr motions = motionReader->loadMotionRecording(configuration->inputMotionPath);
+
+        // check if parameters are set
+        checkBimanualCategoryDetectionParameters(params);
 
         // Get spatial relations
         std::cout << " --- Get spatial relations --- " << std::endl;

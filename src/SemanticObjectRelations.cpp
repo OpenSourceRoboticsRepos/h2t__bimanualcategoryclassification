@@ -33,7 +33,7 @@ SemObjRelations::SemObjRelations(const MMM::MotionRecordingPtr& motions, double 
     semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::WARNING);
 
     this->motions = motions;
-    this->timeFrequency = timeFrequency;
+    this->timestepDelta = timeFrequency;
     std::vector<float> timesteps;
     auto mmm = motions->getReferenceModelMotion();
     if (mmm) timesteps = mmm->getTimesteps();
@@ -51,20 +51,15 @@ SemObjRelations::SemObjRelations(const MMM::MotionRecordingPtr& motions, double 
             std::cout << "Ignoring motion " << motion->getName() << " because it has no model" << std::endl;
             continue;
         }
-        //std::cout << motion->getName();
         auto robot = motion->getModel()->cloneScaling();
-
         robot->reloadVisualizationFromXML();
-        //std::cout << "Robot filename: " << robot->getFilename();
-
         if (!motion->getActuatedJointNames().empty()) {
+            // add hands to shapes
             if (endEffectors) {
                 std::vector<std::pair<std::string, std::string>> endEffectorNames =
-                    //{};
                     {std::make_pair("Hand L Root", "left_hand"), std::make_pair("Hand R Root", "right_hand")};
                 for (float timestep : timesteps) {
                     motion->initializeModel(robot, timestep);
-
                     for (unsigned int i = 0; i < endEffectorNames.size(); i++) {
                         auto endEffectorNode = robot->getRobotNode(endEffectorNames[i].first);
                         if (boxShape)
@@ -82,6 +77,7 @@ SemObjRelations::SemObjRelations(const MMM::MotionRecordingPtr& motions, double 
             }
         }
         else {
+            // add objects to shape
             auto rootNode = robot->getRootNode();
             for (float timestep : timesteps) {
                 motion->initializeModel(robot, timestep);
@@ -158,47 +154,8 @@ SpatialGraph SemObjRelations::evaluateSpatialRelations(double timestep, float di
             return evaluateStaticRelations(toShapeMap(it->second)); // no dynamic relations available
         
     }
-    // TODO else error!
-    return SpatialGraph();
-}
+    throw std::runtime_error("Evaluation of spatial relations not possible");
 
-SpatialGraph SemObjRelations::getSpatialGraphsFromContactRelation(double timestep)
-{
-    ContactGraph cgraph = evaluateContactRelations(timestep);
-    auto it = getIt(timestep);
-    //auto objects = it->second;
-    std::vector<semrel::Shape*> objects = it->second;
-    ShapeMap shapeMap = toShapeMap(objects);
-    SpatialGraph sgraph;// = initializeGraph(toShapeMap(objects), {});
-    //Vgl evaluate relations
-    // contact simply if edge exists
-    for(ContactGraph::Vertex vertex: cgraph.vertices())
-    {
-        sgraph.addVertex(*shapeMap.at(vertex.objectID()), {});
-    }
-    for (SpatialGraph::Vertex vertexFrom : sgraph.vertices())
-    {
-        for (SpatialGraph::Vertex vertexTo : sgraph.vertices())
-        {
-            ContactGraph::Vertex contactVertexFrom = cgraph.vertex(vertexFrom.attrib().objectID);
-            ContactGraph::Vertex contactVertexTo = cgraph.vertex(vertexTo.attrib().objectID);
-            SpatialEdge edgeAttribs;
-            if (cgraph.hasEdge(contactVertexFrom, contactVertexTo)
-                    || cgraph.hasEdge(contactVertexTo, contactVertexFrom))
-            {
-                edgeAttribs.relations.set(semrel::SpatialRelations::Type::contact, true);
-            }
-            // Create bidirectional contact graph
-            sgraph.addEdge(vertexFrom, vertexTo, edgeAttribs);
-            sgraph.addEdge(vertexTo, vertexFrom, edgeAttribs);
-        }
-    }
-
-    return sgraph;
-}
-std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelation()
-{
-    return SemObjRelations::getSpatialGraphsFromContactRelationForInflation(15.0F);
 }
 
 std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelationForInflation(float inflateModelsInMM)
@@ -208,7 +165,7 @@ std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelati
     auto mmm = motions->getReferenceModelMotion();
     if (mmm) timesteps = mmm->getTimesteps();
     else {
-        for (const auto& motion : *motions) motion->synchronizeSensorMeasurements(timeFrequency);
+        for (const auto& motion : *motions) motion->synchronizeSensorMeasurements(timestepDelta);
         if (motions->size() > 0) timesteps = (*motions->begin())->getTimesteps();
     }
 
@@ -221,7 +178,6 @@ std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelati
     long id = 0;
 
     // Create shapes here once and update object references later
-
     for (const MMM::MotionPtr& motion : *motions)
     {
         if (!motion->getModel()) {
@@ -307,66 +263,7 @@ std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelati
    return graphs;
 }
 
-ContactGraph SemObjRelations::evaluateContactRelations(double t)
-{
-    std::vector<semrel::Shape*> currentObjects;
-    semrel::ShapeList shapes;
-    // TODO currently only test!!
-    std::vector<float> timesteps;
-    auto mmm = motions->getReferenceModelMotion();
-    if (mmm) timesteps = mmm->getTimesteps();
-    else {
-        for (const auto& motion : *motions) motion->synchronizeSensorMeasurements(timeFrequency);
-        if (motions->size() > 0) timesteps = (*motions->begin())->getTimesteps();
-    }
 
-    long id = 0;
-
-    std::vector<VirtualRobot::RobotPtr> objectRobots;
-    for (const MMM::MotionPtr& motion : *motions)
-    {
-        if (!motion->getModel()) {
-            std::cout << "Ignoring motion " << motion->getName() << " because it has no model" << std::endl;
-            continue;
-        }
-        VirtualRobot::RobotPtr robot = motion->getModel();
-        objectRobots.push_back(robot);
-
-        robot->reloadVisualizationFromXML();
-        //std::cout << "Robot filename: " << robot->getFilename() << std::endl;
-
-        // TODO: Check whether t is in timestep list
-        motion->initializeModel(robot, t);
-
-        if (!motion->getActuatedJointNames().empty()) {
-
-            std::vector<std::pair<std::string, std::string>> endEffectorNames =
-                {std::make_pair("Hand L Palm", "left_hand"), std::make_pair("Hand R Palm", "right_hand")}; // TODO ONLY MMM!
-
-
-            for (unsigned int i = 0; i < endEffectorNames.size(); i++) {
-                auto endEffectorNode = robot->getRobotNode(endEffectorNames[i].first);
-                currentObjects.push_back(new SimoxObjectShape(endEffectorNode, id + i, endEffectorNames[i].second, motion->getName()));
-            }
-            id += endEffectorNames.size();
-
-        }
-        else {
-            auto rootNode = robot->getRootNode();
-            currentObjects.push_back(new SimoxObjectShape(rootNode, id, std::filesystem::path(robot->getFilename()).stem().string(), motion->getName()));
-            id += 1;
-        }
-    }
-    ShapeMap shapeMap = toShapeMap(currentObjects);
-    /*std::cout << "Calculating current contacts for no. of objects: " << currentObjects.size() << std::endl;
-    for (auto& pair : shapeMap)
-    {
-        std::cout << "ShapeMap[" << pair.first << "]: " << pair.second->getID() << std::endl;
-    }*/
-
-    semrel::ContactPointList contactPoints = calculateContactPoints(currentObjects);
-    return semrel::buildContactGraph(contactPoints, shapeMap);
-}
 
 void addSelfAndAllChildren(VirtualRobot::SceneObjectSetPtr& set, VirtualRobot::SceneObjectPtr const& parent)
 {
