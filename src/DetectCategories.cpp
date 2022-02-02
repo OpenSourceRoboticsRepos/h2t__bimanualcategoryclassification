@@ -5,6 +5,7 @@
 #include "BimClassifier.h"
 #include "BimEvaluation.h"
 #include "SlidingClassifier.h"
+#include "ExportResults.h"
 #include "HandleMotionsWithoutModel.h"
 #include "../MMMSemanticObjectRelations/../common/ApplicationBaseConfiguration.h"
 #include <MMM/Motion/MotionReaderXML.h>
@@ -39,7 +40,7 @@ int main(int argc, char *argv[]) {
     params.velThreshold = 20.0;
     params.offsetThreshold = 1.0;
     params.defragmentThreshold = 0.1;
-    params.defragmentThresholdMin = 2.02;
+    params.defragmentThresholdMin = 0.02;
     params.padding = 8.0;
     params.paddingMin = 3.0;
     params.segmentationResultsPath = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/Evaluation";
@@ -84,7 +85,7 @@ int main(int argc, char *argv[]) {
 
         // Compare results to reference solution
         MMM::MotionRecordingPtr referencemotion = motionReader->loadMotionRecording(referenceMotionPath);
-        MMM::BimEvaluation evaluation(motions, referencemotion, input.stem(), params);
+        exportResults(motions, referencemotion, input.stem(), params);
 
     }
     catch (std::exception const& e)

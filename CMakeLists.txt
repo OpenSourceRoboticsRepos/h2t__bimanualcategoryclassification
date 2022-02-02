@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 
-project(MMMToolsDevelopment)
+project(BimanualCategoryDetection)
 
 # version number
 set(${PROJECT_NAME}_MAJOR_VERSION 1)

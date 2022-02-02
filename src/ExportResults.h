@@ -1,3 +1,6 @@
+#ifndef EXPORTRESULTS_H
+#define EXPORTRESULTS_H
+#include "BimParameter.h"
 #include "BimEvaluation.h"
 #include <MMM/Motion/Segmentation/AbstractMotionSegment.h>
 #include <MMM/Motion/Segmentation/MotionSegment.h>
@@ -8,9 +11,9 @@
 #include <MMM/Motion/Annotation/BimanualLabel/BimanualAnnotation.h>
 
 
+using namespace MMM;
 
-
-MMM::BimEvaluation::BimEvaluation(const MMM::MotionRecordingPtr& motions, const MMM::MotionRecordingPtr& referenceMotions, const std::string& motionname, BimParameters params)
+void exportResults(const MMM::MotionRecordingPtr& motions, const MMM::MotionRecordingPtr& referenceMotions, const std::string& motionname, BimParameters params)
 {
     MMM::MotionRecordingSegmentPtr mosegment = motions->getSegment();
     MMM::MotionSegmentationList mosegmentationList = mosegment->getSegmentations();
@@ -107,11 +110,4 @@ MMM::BimEvaluation::BimEvaluation(const MMM::MotionRecordingPtr& motions, const 
     posFile2.close();
 }
 
-
-
-
-
-
-
-
-
+#endif // EXPORTRESULTS_H
