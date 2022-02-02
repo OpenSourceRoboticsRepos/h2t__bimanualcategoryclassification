@@ -23,19 +23,6 @@
 
 using namespace MMM;
 
-
-void checkBimanualCategoryDetectionParameters(BimParameters params){
-    // check if set
-
-    // check if path is valid
-    if(!std::filesystem::exists(params.segmentationResultsPath)){
-        throw std::runtime_error("No valid path for segmentation_results_path set");
-    }
-    if(!std::filesystem::exists(params.motionDataPath)){
-        throw std::runtime_error("No valid path for motion_data_path set");
-    }
-}
-
 int main(int argc, char *argv[]) {
     std::cout << " --- Bimanual Category Detection --- " << std::endl;
     auto* configuration = new MMMBimCategoryDetectionConfiguration();
@@ -52,7 +39,7 @@ int main(int argc, char *argv[]) {
     params.velThreshold = 20.0;
     params.offsetThreshold = 1.0;
     params.defragmentThreshold = 0.1;
-    params.defragmentThresholdMin = 0.02;
+    params.defragmentThresholdMin = 2.02;
     params.padding = 8.0;
     params.paddingMin = 3.0;
     params.segmentationResultsPath = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/Evaluation";
@@ -67,7 +54,7 @@ int main(int argc, char *argv[]) {
         MMM::MotionRecordingPtr motions = motionReader->loadMotionRecording(configuration->inputMotionPath);
 
         // check if parameters are set
-        checkBimanualCategoryDetectionParameters(params);
+        params.checkBimanualCategoryDetectionParameters();
 
         // Get spatial relations
         std::cout << " --- Get spatial relations --- " << std::endl;
