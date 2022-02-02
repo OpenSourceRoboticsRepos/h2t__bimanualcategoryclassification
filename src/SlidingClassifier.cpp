@@ -49,8 +49,9 @@ void SlidingClassifier::classifyWithSlidingWindow()
     }
     categories.clear();
     for(int i = 0; i < (int(timesteps.size())-this->params.windowSize-1); i++){
-        MMM::BimClassifierPtr classifier = std::make_shared<MMM::BimClassifier>(scene, timesteps[i], timesteps[i+this->params.windowSize], params);
-        categories.push_back(classifier);
+        //MMM::BimClassifierPtr classifier = std::make_shared<MMM::BimClassifier>(scene, timesteps[i], timesteps[i+this->params.windowSize], params);
+        BimanualLabel category = SlidingClassifier::classifyWindow(scene, timesteps[i], timesteps[i+this->params.windowSize]);
+        categories.push_back(category);
     }
 }
 
@@ -63,14 +64,14 @@ void SlidingClassifier::getSegmentation(const MMM::MotionRecordingPtr& motions)
     int t = 0;
     BimanualLabel prevCategory = BimanualLabel::undefined;
     bool first = true;
-    for(const MMM::BimClassifierPtr& cat: categories){
+    for(const BimanualLabel cat: categories){
         if(first){
-            prevCategory = cat->getCategory();
+            prevCategory = cat;
             segCategories.emplace_back(timesteps[t], prevCategory);
             first = false;
         }
-        if(cat->getCategory() != prevCategory){
-            prevCategory = cat->getCategory();
+        if(cat!= prevCategory){
+            prevCategory = cat;
             segCategories.emplace_back(timesteps[t], prevCategory);
         }
         t++;
@@ -129,6 +130,166 @@ void SlidingClassifier::getSegmentation(const MMM::MotionRecordingPtr& motions)
             std::cout << "Saving motion failed: " << e.what() << std::endl;
         }
 
+
+}
+
+BimanualLabel SlidingClassifier::classifyWindow(const BimScene *scene, float t_min, float t_max)
+{
+    BimanualLabel category = BimanualLabel::undefined;
+    //
+    // unimanual/ bimanual for loose coupling
+    // classifies: unimanual_left, unimanual_right, no_motion, loosely_coupled
+    //
+    bool unimanual_left = false;
+    if (scene->getHandGroupInteractionListSize(t_min) == 0){  // no hand group interaction
+        Eigen::Vector3f avg_vel_right = Eigen::Vector3f::Zero();;
+        int timestep_counter = 0;
+        std::vector<MMM::BimNode*> rightGroup = scene->returnCurrentMembersOfGroup(MMM::BimNode::Group::right_hand, t_min);
+        std::vector<MMM::BimNode*> leftGroup = scene->returnCurrentMembersOfGroup(MMM::BimNode::Group::left_hand, t_min);
+        MMM::BimNode* right;
+        for(MMM::BimNode* node: rightGroup){
+            if(node->name == "right_hand"){
+                right = node;
+            }
+        }
+        for(const auto& timestep : right->velocities){
+            if(timestep.first >= t_min && timestep.first < t_max){
+                avg_vel_right += timestep.second;
+                timestep_counter++;
+            }
+        }
+        avg_vel_right = avg_vel_right/timestep_counter;
+        if(avg_vel_right.norm() < params.velThreshold){ // not moving
+            if(rightGroup.size() == 1){
+                category = BimanualLabel::unimanual_left;
+                unimanual_left = true;
+            }
+
+        }
+
+        Eigen::Vector3f avg_vel_left = Eigen::Vector3f::Zero();
+        timestep_counter = 0;
+
+        MMM::BimNode* left;
+        for(MMM::BimNode* node: leftGroup){
+            if(node->name == "left_hand"){
+                left = node;
+            }
+        }
+        for(const auto& timestep : left->velocities){
+            if(timestep.first >= t_min && timestep.first < t_max){
+                avg_vel_left += timestep.second;
+                timestep_counter++;
+            }
+        }
+
+        avg_vel_left = avg_vel_left/timestep_counter;
+        if(avg_vel_left.norm() < params.velThreshold){
+            if(unimanual_left){
+                category = BimanualLabel::no_motion;
+            }else{
+                if(leftGroup.size() == 1){
+                    category = BimanualLabel::unimanual_right;
+                }
+
+            }
+
+        }
+        if(category == (+BimanualLabel::undefined)){
+            category = BimanualLabel::loosely_coupled;
+        }
+    }
+
+    //
+    // different categories of tight coupling
+    // classifies: tightly_coupled_asym_r, tightly_coupled_asym_l, tightly_coupled_sym
+    //
+    else{
+            // get element of hand group interaction list which has contact which belongs to group left_hand
+            std::vector<MMM::BimNode*> leftHandgroupInteraction = scene->returnCurrentMembersOfGroup(
+                        MMM::BimNode::Group::left_hand, t_min);
+            std::vector<MMM::BimNode*> rightHandgroupInteraction = scene->returnCurrentMembersOfGroup(
+                        MMM::BimNode::Group::right_hand, t_min);
+
+            MMM::BimNode* mainHandNode;
+            std::string otherHandName;
+            BimanualLabel mainCategory = BimanualLabel::undefined;
+            BimanualLabel otherCategory = BimanualLabel::undefined;
+
+
+            if (!rightHandgroupInteraction.empty())
+            {
+
+                for(const auto& node: rightHandgroupInteraction){
+                    if(node->name == "right_hand"){
+                        mainHandNode = node;
+                    }
+                }
+                if(mainHandNode == nullptr){
+                    throw std::runtime_error("Right hand group interaction list is empty");
+                }
+
+                mainCategory = BimanualLabel::tightly_coupled_asym_r;
+                otherCategory = BimanualLabel::tightly_coupled_asym_l;
+                otherHandName = "left_hand";
+            }else{
+                throw std::runtime_error("Right hand group interaction list is empty");
+            }
+            for(MMM::BimNode* node: leftHandgroupInteraction){
+                std::string test = node->getGroupidentityAsString(scene->getNearestTimestep(t_min));
+                if(node->getGroupidentityAsString(scene->getNearestTimestep(t_min)) == otherHandName){
+                    // initialize all values
+                    Eigen::Vector3f avg_vel_diff = Eigen::Vector3f::Zero();
+                    float avg_vel_diff_norm = 0.0;
+                    Eigen::Vector3f avg_abs_vel_other = Eigen::Vector3f::Zero();
+                    float avg_ang_vel_other = 0;
+                    Eigen::Vector3f avg_abs_vel_main = Eigen::Vector3f::Zero();
+                    float avg_ang_vel_main = 0;
+                    Eigen::Vector3f  hand_offset = mainHandNode->positions.at(t_min) - node->positions.at(t_min);
+                    float abs_hand_offset = hand_offset.norm();
+                    float diff_hand_offset = 0;
+                    int counter = 0;
+                    for(const auto& timestep : node->velocities){
+                        if(timestep.first >= t_min && timestep.first < t_max){
+                            counter++;
+                            avg_abs_vel_other += timestep.second.cwiseAbs();
+                            avg_ang_vel_other += std::abs(node->angvelocities.at(timestep.first));
+                            avg_abs_vel_main += mainHandNode->velocities.at(timestep.first).cwiseAbs();
+                            avg_ang_vel_main += std::abs(mainHandNode->angvelocities.at(timestep.first));
+                            avg_vel_diff += (timestep.second - mainHandNode->velocities.at(timestep.first)).cwiseAbs();
+                            Eigen::Vector3f  current_hand_offset = mainHandNode->positions.at(timestep.first) - node->positions.at(timestep.first);
+                            diff_hand_offset += std::abs(current_hand_offset.norm() - abs_hand_offset);
+                            avg_vel_diff_norm += std::abs((timestep.second.norm() - mainHandNode->velocities.at(timestep.first).norm()));
+
+                        }
+                    }
+                    avg_vel_diff = avg_vel_diff/counter;
+                    avg_abs_vel_main = avg_abs_vel_main/counter;
+                    avg_abs_vel_other = avg_abs_vel_other/counter;
+
+                    diff_hand_offset = diff_hand_offset/counter;
+                    avg_ang_vel_other = avg_ang_vel_other/counter;
+                    avg_ang_vel_main = avg_ang_vel_main/counter;
+                    float ang_factor = 100;
+                    avg_vel_diff_norm = avg_vel_diff_norm/counter;
+                    if(diff_hand_offset < params.offsetThreshold && scene->gethandGroupInteractionListSizeWithoutPadding(t_min) > 0){ //TODO: not yet tested!
+                        category = BimanualLabel::tightly_coupled_sym;
+                    }else if((avg_abs_vel_main.norm() + ang_factor*avg_ang_vel_main) < (avg_abs_vel_other.norm() + ang_factor*avg_ang_vel_other)){
+                        // determine dominant hand
+                        category = otherCategory;
+                    }else{
+                        category = mainCategory;
+                    }
+                }
+            }
+            if (category == (+BimanualLabel::undefined))
+            {
+                throw std::runtime_error("No category set for " + mainHandNode->name);
+            }
+
+
+        }
+        return category;
 
 }
 

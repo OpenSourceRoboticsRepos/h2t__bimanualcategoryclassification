@@ -51,12 +51,13 @@ public:
 
 
 private:
+    BimanualLabel classifyWindow(const MMM::BimScene* scene, float t_min, float t_max);
     /// Struct including parameters for complete pipeline
     BimParameters params{};
     /// Scene graph for each timestep of the motion
     MMM::BimScene* scene;
     /// Categories for each timestep
-    std::vector<MMM::BimClassifierPtr> categories;
+    std::vector<BimanualLabel> categories;
     /// including the start timestep and label of each segment
     std::vector<std::pair<double, BimanualLabel>> segCategories;
 

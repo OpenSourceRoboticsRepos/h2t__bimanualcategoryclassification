@@ -14,7 +14,7 @@ set(SOURCE_FILES
     DetectCategories.cpp
     BimNode.cpp
     BimScene.cpp
-    BimClassifier.cpp
+    #BimClassifier.cpp
     SlidingClassifier.cpp
     SemanticObjectRelations.cpp
 )
@@ -23,7 +23,7 @@ set(HEADER_FILES
     DetectCategoriesConfiguration.h
     BimNode.h
     BimScene.h
-    BimClassifier.h
+    #BimClassifier.h
     SlidingClassifier.h
     HandleMotionsWithoutModel.h
     SemanticObjectRelations.h
