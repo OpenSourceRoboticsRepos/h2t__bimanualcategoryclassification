@@ -29,10 +29,10 @@ BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_ma
     if (scene->getHandGroupInteractionListSize(t_min) == 0){  // no hand group interaction
         Eigen::Vector3f avg_vel_right = Eigen::Vector3f::Zero();;
         int timestep_counter = 0;
-        std::vector<MMM::BimNodeType*> rightGroup = scene->returnCurrentMembersOfGroup(MMM::BimNodeType::Group::right_hand, t_min);
-        std::vector<MMM::BimNodeType*> leftGroup = scene->returnCurrentMembersOfGroup(MMM::BimNodeType::Group::left_hand, t_min);
-        MMM::BimNodeType* right;
-        for(MMM::BimNodeType* node: rightGroup){
+        std::vector<MMM::BimNode*> rightGroup = scene->returnCurrentMembersOfGroup(MMM::BimNode::Group::right_hand, t_min);
+        std::vector<MMM::BimNode*> leftGroup = scene->returnCurrentMembersOfGroup(MMM::BimNode::Group::left_hand, t_min);
+        MMM::BimNode* right;
+        for(MMM::BimNode* node: rightGroup){
             if(node->name == "right_hand"){
                 right = node;
             }
@@ -55,8 +55,8 @@ BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_ma
         Eigen::Vector3f avg_vel_left = Eigen::Vector3f::Zero();
         timestep_counter = 0;
 
-        MMM::BimNodeType* left;
-        for(MMM::BimNodeType* node: leftGroup){
+        MMM::BimNode* left;
+        for(MMM::BimNode* node: leftGroup){
             if(node->name == "left_hand"){
                 left = node;
             }
@@ -91,12 +91,12 @@ BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_ma
     //
     else{
             // get element of hand group interaction list which has contact which belongs to group left_hand
-            std::vector<MMM::BimNodeType*> leftHandgroupInteraction = scene->returnCurrentMembersOfGroup(
-                        MMM::BimNodeType::Group::left_hand, t_min);
-            std::vector<MMM::BimNodeType*> rightHandgroupInteraction = scene->returnCurrentMembersOfGroup(
-                        MMM::BimNodeType::Group::right_hand, t_min);
+            std::vector<MMM::BimNode*> leftHandgroupInteraction = scene->returnCurrentMembersOfGroup(
+                        MMM::BimNode::Group::left_hand, t_min);
+            std::vector<MMM::BimNode*> rightHandgroupInteraction = scene->returnCurrentMembersOfGroup(
+                        MMM::BimNode::Group::right_hand, t_min);
 
-            MMM::BimNodeType* mainHandNode;
+            MMM::BimNode* mainHandNode;
             std::string otherHandName;
             BimanualLabel mainCategory = BimanualLabel::undefined;
             BimanualLabel otherCategory = BimanualLabel::undefined;
@@ -120,7 +120,7 @@ BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_ma
             }else{
                 throw std::runtime_error("Right hand group interaction list is empty");
             }
-            for(MMM::BimNodeType* node: leftHandgroupInteraction){
+            for(MMM::BimNode* node: leftHandgroupInteraction){
                 std::string test = node->getGroupidentityAsString(scene->getNearestTimestep(t_min));
                 if(node->getGroupidentityAsString(scene->getNearestTimestep(t_min)) == otherHandName){
                     // initialize all values

@@ -12,14 +12,14 @@ namespace MMM
 {
 
 
-class BimNodeType
+class BimNode
 {
 public:
     /**
      * @brief BimNodeType
      * @param name
      */
-    BimNodeType(std::string name);
+    BimNode(std::string name);
 
     /**
      * @brief The Group enum

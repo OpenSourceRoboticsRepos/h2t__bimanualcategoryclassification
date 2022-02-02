@@ -1,6 +1,6 @@
 #include "BimParameter.h"
 #include "DetectCategoriesConfiguration.h"
-#include "BimNodeType.h"
+#include "BimNode.h"
 #include "BimScene.h"
 #include "BimClassifier.h"
 #include "SlidingClassifier.h"

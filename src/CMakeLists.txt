@@ -12,7 +12,7 @@ project(MMMBimCaDetection)
 
 set(SOURCE_FILES
     DetectCategories.cpp
-    BimNodeType.cpp
+    BimNode.cpp
     BimScene.cpp
     BimClassifier.cpp
     SlidingClassifier.cpp
@@ -21,7 +21,7 @@ set(SOURCE_FILES
 
 set(HEADER_FILES
     DetectCategoriesConfiguration.h
-    BimNodeType.h
+    BimNode.h
     BimScene.h
     BimClassifier.h
     SlidingClassifier.h

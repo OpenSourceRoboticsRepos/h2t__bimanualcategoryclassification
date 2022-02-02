@@ -1,4 +1,4 @@
-#include "BimNodeType.h"
+#include "BimNode.h"
 
 #include <MMM/Motion/MotionReaderXML.h>
 #include <MMM/Motion/Plugin/KinematicPlugin/KinematicSensor.h>
@@ -19,12 +19,12 @@ using namespace semrel::spatial;
 using namespace MMM;
 
 
-BimNodeType::BimNodeType(std::string name)
+BimNode::BimNode(std::string name)
 {
     this->name = std::move(name);
 }
 
-std::string BimNodeType::getGroupidentityAsString(double t)
+std::string BimNode::getGroupidentityAsString(double t)
 {
     switch(this->groupidentities[t]){
         case Group::left_hand: return "left_hand";
@@ -37,7 +37,7 @@ std::string BimNodeType::getGroupidentityAsString(double t)
 
 }
 
-void BimNodeType::calcVelocityData()
+void BimNode::calcVelocityData()
 {
     std::vector<Eigen::Vector3f> pos;
     std::vector<Eigen::Matrix3f> ori;
@@ -87,7 +87,7 @@ void BimNodeType::calcVelocityData()
     }
 }
 
-void BimNodeType::exportMotionDataCSV(const std::string& motionname, BimParameters params)
+void BimNode::exportMotionDataCSV(const std::string& motionname, BimParameters params)
 {
     std::filesystem::path basepath = std::filesystem::current_path();
     std::filesystem::current_path(params.motionDataPath);

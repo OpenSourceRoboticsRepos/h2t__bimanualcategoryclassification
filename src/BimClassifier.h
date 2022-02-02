@@ -1,6 +1,6 @@
 #pragma once
 #include "BimScene.h"
-#include "BimNodeType.h"
+#include "BimNode.h"
 #include "../MMMSemanticObjectRelations/SemanticObjectRelations.h"
 #include "BimParameter.h"
 

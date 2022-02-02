@@ -1,5 +1,5 @@
 #pragma once
-#include "BimNodeType.h"
+#include "BimNode.h"
 #include "BimParameter.h"
 #include "../MMMSemanticObjectRelations/SemanticObjectRelations.h"
 #include "../MMMSemanticObjectRelations/../common/ApplicationBaseConfiguration.h"
