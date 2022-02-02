@@ -136,16 +136,19 @@ Shape* SemObjRelations::getBoxShape(const VirtualRobot::SceneObjectPtr& node, lo
 
 void SemObjRelations::addShape(Shape* shape, double timestep) {
     if (!shape) return;
-    if (shapes.find(timestep) == shapes.end()) shapes[timestep] = std::vector<Shape*>();
-    shapes.at(timestep).push_back(shape);
+    if (shapes.find(timestep) == shapes.end())
+    {
+        shapes[timestep].clear();
+    }
+    shapes.at(timestep).emplace_back(shape);
 }
 
 SpatialGraph SemObjRelations::evaluateSpatialRelations(double timestep, float distanceEqualityThreshold) {
     auto it = getIt(timestep);
     if (it != shapes.end()) {
         if (it != shapes.begin()) {
-            auto currentObjects = it->second;
-            auto pastObjects = std::prev(it)->second;
+            auto& currentObjects = it->second;
+            auto& pastObjects = std::prev(it)->second;
             Parameters params;
             params.distanceEqualityThreshold = distanceEqualityThreshold;
             return evaluateRelations(toShapeMap(currentObjects), toShapeMap(pastObjects), params);
@@ -230,7 +233,7 @@ std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelati
 
         //after evaluate contact relations
         auto it = getIt(timestep);
-        std::vector<semrel::Shape*> objects = it->second;
+        semrel::ShapeList const& objects = it->second;
         shapeMap = toShapeMap(objects);
         SpatialGraph graph;
         for(ContactGraph::Vertex vertex: cgraph.vertices())

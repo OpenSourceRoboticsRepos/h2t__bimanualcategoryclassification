@@ -29,6 +29,5 @@ namespace MMM
         }
 
     };
-    typedef std::shared_ptr<BimEvaluation> BimEvaluationPtr;
 
 }

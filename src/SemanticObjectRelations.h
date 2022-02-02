@@ -21,13 +21,6 @@ public:
      * @param boxShape
      */
     SemObjRelations(const MMM::MotionRecordingPtr& motions, double timestepDelta = 0.01, bool endEffectors = true, bool boxShape = true);
-    SemObjRelations(const SemObjRelations&) = delete;
-    SemObjRelations& operator=(const SemObjRelations&) = delete;
-    ~SemObjRelations() {
-        for (const auto &s : shapes)
-            for (const auto &shape : s.second)
-                delete shape;
-    }
 
     /**
      * @brief evaluateSpatialRelations
@@ -49,7 +42,7 @@ public:
      * @param timestep
      * @return map of shapes at timepoint t
      */
-    std::map<double, std::vector<semrel::Shape*>>::iterator getIt(double timestep) {
+    std::map<double, semrel::ShapeList>::iterator getIt(double timestep) {
         auto it = shapes.find(timestep);
         if (it == shapes.end()) {
             it = shapes.upper_bound(timestep);
@@ -106,7 +99,7 @@ private:
     semrel::ContactPointList calculateContactPoints(const std::vector<semrel::Shape*> &objects);
 
     /// map including all shapes
-    std::map<double, std::vector<semrel::Shape*>> shapes;
+    std::map<double, semrel::ShapeList> shapes;
     /// mapping between motion names and shapeID
     std::map<int, std::string> motionNames;
     /// input motion

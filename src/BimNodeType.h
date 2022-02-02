@@ -47,10 +47,6 @@ public:
      * @param name
      */
     BimNodeType(std::string name);
-    BimNodeType(const BimNodeType&) = delete;
-    BimNodeType& operator=(const BimNodeType&) = delete;
-    ~BimNodeType() {
-    }
 
     /**
      * @brief The Group enum

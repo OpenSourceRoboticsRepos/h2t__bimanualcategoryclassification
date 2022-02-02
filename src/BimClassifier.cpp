@@ -18,7 +18,7 @@ using namespace semrel::spatial;
 using namespace MMM;
 
 
-BimClassifier::BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t_max, BimParameters params)
+BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_max, BimParameters params)
 {
 
     //
@@ -26,7 +26,7 @@ BimClassifier::BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t
     // classifies: unimanual_left, unimanual_right, no_motion, loosely_coupled
     //
     bool unimanual_left = false;
-    if (scene->gethandGroupInteractionListSize(t_min) == 0){  // no hand group interaction
+    if (scene->getHandGroupInteractionListSize(t_min) == 0){  // no hand group interaction
         Eigen::Vector3f avg_vel_right = Eigen::Vector3f::Zero();;
         int timestep_counter = 0;
         std::vector<MMM::BimNodeTypePtr> rightGroup = scene->returnCurrentMembersOfGroup(MMM::BimNodeType::Group::right_hand, t_min);

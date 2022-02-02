@@ -20,9 +20,6 @@ MMM::BimEvaluation::BimEvaluation(const MMM::MotionRecordingPtr& motions, const 
         if(!annList.empty()){
             // process only bimanual segmentation
            currentSegmentMap = segmentation->getSegments();
-           for(const std::pair<float, MotionSegmentPtr>& segment: currentSegmentMap){
-               std::cout << segment.first << " " << segment.second->getName() << std::endl;
-           }
         }else{
             throw std::runtime_error(mosegment->getName() + "does not include bimanual segmentation");
         }
@@ -34,14 +31,17 @@ MMM::BimEvaluation::BimEvaluation(const MMM::MotionRecordingPtr& motions, const 
     std::map<float, MotionSegmentPtr> currentSegmentMap_ref;
     bool gotSegmentation = false;
     for(const MotionSegmentationPtr& segmentation: mosegmentationList_ref){
+        std::string test = segmentation->getType(); // Here always manual
+        if(segmentation->getType() == "BimanualAnnotation"){
+            std::cout << "TRUE" << std::endl;
+        }
         auto annList = segmentation->getLastSegment()->getDerivedAnnotations<BimanualAnnotation>();
         if(!annList.empty()){
            // process only bimanual segmentation
            currentSegmentMap_ref = segmentation->getSegments();
-           for(const std::pair<float, MotionSegmentPtr>& segment: currentSegmentMap_ref){
-               std::cout << segment.first;
+           /*for(const std::pair<float, MotionSegmentPtr>& segment: currentSegmentMap_ref){
                auto annotationList = segment.second->getDerivedAnnotations<BimanualAnnotation>();
-           }
+           }*/
            gotSegmentation = true;
        }
 

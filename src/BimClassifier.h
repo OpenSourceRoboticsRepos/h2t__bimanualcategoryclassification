@@ -32,7 +32,7 @@ public:
      * @param t_max: maximum timestep of current window
      * @param params
      */
-    BimClassifier(const MMM::BimScenePtr& scene, float t_min, float t_max, BimParameters params);
+    BimClassifier(const MMM::BimScene* scene, float t_min, float t_max, BimParameters params);
 
     BimClassifier& operator=(const BimClassifier&) = delete;
 

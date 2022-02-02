@@ -34,9 +34,9 @@ std::string getTimeAsString(){
     return oss.str();
 }
 
-SlidingClassifier::SlidingClassifier(MMM::BimScenePtr scene, BimParameters params)
+SlidingClassifier::SlidingClassifier(MMM::BimScene* scene, BimParameters params)
 {
-    this->scene = std::move(scene);
+    this->scene = scene;
     this->params = params;
 }
 

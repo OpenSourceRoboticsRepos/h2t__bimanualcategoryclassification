@@ -57,13 +57,13 @@ int main(int argc, char *argv[]) {
     params.padding_min = 3.0;
     params.segmentation_results_path = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/Evaluation";
     params.motion_data_path = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/data";
-    params.motionDataExport = true;
+
 
     try {
         MMM::MotionReaderXMLPtr motionReader(new MMM::MotionReaderXML(true, false));
         motionReader->setHandleMissingModelFile(handleMissingModelFilePath);
         std::filesystem::path motionInputPath = configuration->inputMotionPath;
-        std::filesystem::path referenceMotionPath = motionInputPath.parent_path().parent_path() / "Manual" / motionInputPath.filename();
+        std::filesystem::path referenceMotionPath = configuration->inputMotionPath; //motionInputPath.parent_path().parent_path() / "Manual" / motionInputPath.filename();
         MMM::MotionRecordingPtr motions = motionReader->loadMotionRecording(configuration->inputMotionPath);
 
         // check if parameters are set
@@ -71,33 +71,33 @@ int main(int argc, char *argv[]) {
 
         // Get spatial relations
         std::cout << " --- Get spatial relations --- " << std::endl;
-        double timeFrequency = 1.0 / 100.0;
+        double timestepDelta = 2.0 / 100.0;
         bool endEffectors = true;
-        SemObjRelationsPtr sem(new SemObjRelations(motions, timeFrequency, endEffectors, params.useBoxes));
+        SemObjRelations sem(motions, timestepDelta, endEffectors, params.useBoxes);
 
         // Extract Bimanual Scene
-        MMM::BimScenePtr bimScene = std::make_shared<MMM::BimScene>(sem, motions, params);
+        MMM::BimScene bimScene(&sem, motions, params);
 
         // Extract Motion Information
         std::filesystem::path input(configuration->inputMotionPath);
-        bimScene->extractMotionInformation(*motions, input.stem());
+        bimScene.extractMotionInformation(*motions, input.stem());
 
         std::vector<std::string> backgroundobjects;
         backgroundobjects.emplace_back("kitchen_sideboard");
-        bimScene->assignGroupIdentities(backgroundobjects);
+        bimScene.assignGroupIdentities(backgroundobjects);
         // Print group identites and nodes in handGroupInteractionList at timestep= 0
         //bimScene->printCurrentGroupIdentities(0);
         //bimScene->printHandGroupInteractions(0);
 
         // Classification
         std::cout << " --- Get categories --- " << std::endl;
-        MMM::SlidingClassifierPtr sliClas = std::make_shared<MMM::SlidingClassifier>(bimScene, params);
-        sliClas->classifyWithSlidingWindow();
-        sliClas->getSegmentation(motions);
+        MMM::SlidingClassifier sliClas(&bimScene, params);
+        sliClas.classifyWithSlidingWindow();
+        sliClas.getSegmentation(motions);
 
         // Compare results to reference solution
         MMM::MotionRecordingPtr referencemotion = motionReader->loadMotionRecording(referenceMotionPath);
-        MMM::BimEvaluationPtr evaluation = std::make_shared<MMM::BimEvaluation>(motions, referencemotion, input.stem(), params);
+        MMM::BimEvaluation evaluation(motions, referencemotion, input.stem(), params);
 
     }
     catch (std::exception const& e)

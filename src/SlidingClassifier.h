@@ -25,7 +25,7 @@ public:
      * @param scene: including scene graph for each time step
      * @param params: struct including window size and defragmentation thresholds
      */
-    SlidingClassifier(MMM::BimScenePtr scene, BimParameters params);
+    SlidingClassifier(MMM::BimScene* scene, BimParameters params);
     SlidingClassifier(const SlidingClassifier&) = delete;
     SlidingClassifier& operator=(const SlidingClassifier&) = delete;
     ~SlidingClassifier() {
@@ -41,7 +41,6 @@ public:
      * @brief defragmetSegmentation
      * executes defragmentation on previously computed segmentation
      */
-    // todo: check that segmentation is alread performed
     void defragmetSegmentation();
 
 
@@ -54,7 +53,7 @@ private:
     /// Struct including parameters for complete pipeline
     BimParameters params{};
     /// Scene graph for each timestep of the motion
-    MMM::BimScenePtr scene;
+    MMM::BimScene* scene;
     /// Categories for each timestep
     std::vector<MMM::BimClassifierPtr> categories;
     /// including the start timestep and label of each segment
@@ -63,8 +62,6 @@ private:
 
 
 };
-
-typedef std::shared_ptr<SlidingClassifier> SlidingClassifierPtr;
 
 }
 
