@@ -48,8 +48,8 @@ void SlidingClassifier::classifyWithSlidingWindow()
         timesteps.push_back(timestep.first);
     }
     categories.clear();
-    for(int i = 0; i < (int(timesteps.size())-this->params.window_size-1); i++){
-        MMM::BimClassifierPtr classifier = std::make_shared<MMM::BimClassifier>(scene, timesteps[i], timesteps[i+this->params.window_size], params);
+    for(int i = 0; i < (int(timesteps.size())-this->params.windowSize-1); i++){
+        MMM::BimClassifierPtr classifier = std::make_shared<MMM::BimClassifier>(scene, timesteps[i], timesteps[i+this->params.windowSize], params);
         categories.push_back(classifier);
     }
 }
@@ -146,7 +146,7 @@ void SlidingClassifier::defragmetSegmentation()
         nextSegment = segCategories[i+1].second;
         starttime = segCategories[i].first;
         endtime = segCategories[i+1].first;
-        if((endtime-starttime < params.defragment_threshold)){
+        if((endtime-starttime < params.defragmentThreshold)){
             if((+prevSegment) == (+nextSegment)){
                 segCategories[i].second = segCategories[i+1].second;
             }
@@ -160,7 +160,7 @@ void SlidingClassifier::defragmetSegmentation()
         nextSegment = segCategories[i+1].second;
         starttime = segCategories[i].first;
         endtime = segCategories[i+1].first;
-        if((endtime-starttime < params.defragment_threshold_min)){
+        if((endtime-starttime < params.defragmentThresholdMin)){
             segCategories[i].second = segCategories[i+1].second;
 
         }

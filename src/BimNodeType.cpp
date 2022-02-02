@@ -90,9 +90,9 @@ void BimNodeType::calcVelocityData()
 void BimNodeType::exportMotionDataCSV(const std::string& motionname, BimParameters params)
 {
     std::filesystem::path basepath = std::filesystem::current_path();
-    std::filesystem::current_path(params.motion_data_path);
+    std::filesystem::current_path(params.motionDataPath);
     std::filesystem::create_directory(motionname);
-    std::filesystem::path motionpath = params.motion_data_path / motionname;
+    std::filesystem::path motionpath = params.motionDataPath / motionname;
     std::filesystem::current_path(basepath);
     // export data for all objects not listed here
     if(this->name != "kinect_azure_right" && this->name != "kinect_azure_front" && this->name != "kinect_azure_left" && this->name != "go_pro" && this->name != "kitchen_sideboard"){

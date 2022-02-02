@@ -2,6 +2,7 @@
 #include "BimScene.h"
 #include "BimNodeType.h"
 #include "../MMMSemanticObjectRelations/SemanticObjectRelations.h"
+#include "BimParameter.h"
 
 #include <SemanticObjectRelations/Shapes/shape_containers.h>
 #include <VirtualRobot/VirtualRobot.h>

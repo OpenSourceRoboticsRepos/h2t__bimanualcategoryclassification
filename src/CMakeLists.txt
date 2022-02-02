@@ -30,6 +30,7 @@ set(HEADER_FILES
     BimEvaluation.h
     HandleMotionsWithoutModel.h
     SemanticObjectRelations.h
+    BimParameter.h
 )
 
 ###########################################################

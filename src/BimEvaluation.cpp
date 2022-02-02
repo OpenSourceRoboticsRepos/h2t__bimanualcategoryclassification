@@ -53,9 +53,9 @@ MMM::BimEvaluation::BimEvaluation(const MMM::MotionRecordingPtr& motions, const 
     // export long lists for python analysis
     std::vector<float> timestepList = motions->getReferenceModelMotion()->getTimesteps();
     std::filesystem::path basepath = std::filesystem::current_path();
-    std::filesystem::current_path(params.segmentation_results_path);
+    std::filesystem::current_path(params.segmentationResultsPath);
     std::filesystem::create_directory(motionname);
-    std::filesystem::path motionpath = params.segmentation_results_path / motionname;
+    std::filesystem::path motionpath = params.segmentationResultsPath / motionname;
     std::filesystem::current_path(basepath);
 
     // export framewise result of rule-based classification
@@ -69,14 +69,14 @@ MMM::BimEvaluation::BimEvaluation(const MMM::MotionRecordingPtr& motions, const 
             label = cat.second->getDerivedAnnotations<BimanualAnnotation>().at(0)->getLabel()._to_string();
             first = false;
         }else{
-            while(timestepList.at(timestep) < cat.first && timestep < int(timestepList.size())-params.window_size-1){
+            while(timestepList.at(timestep) < cat.first && timestep < int(timestepList.size())-params.windowSize-1){
                 posFile << label << std::endl;
                 timestep++;
             }
             label = cat.second->getDerivedAnnotations<BimanualAnnotation>().at(0)->getLabel()._to_string();
         }
     }
-    while(timestep < int(timestepList.size())-params.window_size-1){
+    while(timestep < int(timestepList.size())-params.windowSize-1){
         posFile << label << std::endl;
         timestep++;
     }
@@ -100,7 +100,7 @@ MMM::BimEvaluation::BimEvaluation(const MMM::MotionRecordingPtr& motions, const 
             label2 = cat.second->getDerivedAnnotations<BimanualAnnotation>().at(0)->getLabel()._to_string();
         }
     }
-    while(timestep2 < int(timestepList.size())-params.window_size-1){
+    while(timestep2 < int(timestepList.size())-params.windowSize-1){
         posFile2 << label2 << std::endl;
         timestep2++;
     }

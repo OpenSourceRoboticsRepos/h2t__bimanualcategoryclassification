@@ -1,4 +1,5 @@
 #pragma once
+#include "BimParameter.h"
 #include "BimScene.h"
 #include "BimNodeType.h"
 #include "BimClassifier.h"

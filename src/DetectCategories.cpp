@@ -1,4 +1,4 @@
-
+#include "BimParameter.h"
 #include "DetectCategoriesConfiguration.h"
 #include "BimNodeType.h"
 #include "BimScene.h"
@@ -28,10 +28,10 @@ void checkBimanualCategoryDetectionParameters(BimParameters params){
     // check if set
 
     // check if path is valid
-    if(!std::filesystem::exists(params.segmentation_results_path)){
+    if(!std::filesystem::exists(params.segmentationResultsPath)){
         throw std::runtime_error("No valid path for segmentation_results_path set");
     }
-    if(!std::filesystem::exists(params.motion_data_path)){
+    if(!std::filesystem::exists(params.motionDataPath)){
         throw std::runtime_error("No valid path for motion_data_path set");
     }
 }
@@ -46,17 +46,17 @@ int main(int argc, char *argv[]) {
 
     // Setting parameters
     struct BimParameters params{};
-    params.window_size = 10;
+    params.windowSize = 10;
     params.useBoxes = false;  // switch here between using bounding boxes and more precise contacts
     params.motionDataExport = true; // motion data should be exported
-    params.vel_threshold = 20.0;
-    params.offset_threshold = 1.0;
-    params.defragment_threshold = 0.1;
-    params.defragment_threshold_min = 0.02;
+    params.velThreshold = 20.0;
+    params.offsetThreshold = 1.0;
+    params.defragmentThreshold = 0.1;
+    params.defragmentThresholdMin = 0.02;
     params.padding = 8.0;
-    params.padding_min = 3.0;
-    params.segmentation_results_path = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/Evaluation";
-    params.motion_data_path = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/data";
+    params.paddingMin = 3.0;
+    params.segmentationResultsPath = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/Evaluation";
+    params.motionDataPath = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/data";
 
 
     try {

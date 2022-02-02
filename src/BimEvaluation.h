@@ -1,5 +1,5 @@
 #pragma once
-
+#include "BimParameter.h"
 #include "BimClassifier.h"
 #include <MMM/Motion/Motion.h>
 

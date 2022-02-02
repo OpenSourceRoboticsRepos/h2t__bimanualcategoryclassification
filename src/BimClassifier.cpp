@@ -29,10 +29,10 @@ BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_ma
     if (scene->getHandGroupInteractionListSize(t_min) == 0){  // no hand group interaction
         Eigen::Vector3f avg_vel_right = Eigen::Vector3f::Zero();;
         int timestep_counter = 0;
-        std::vector<MMM::BimNodeTypePtr> rightGroup = scene->returnCurrentMembersOfGroup(MMM::BimNodeType::Group::right_hand, t_min);
-        std::vector<MMM::BimNodeTypePtr> leftGroup = scene->returnCurrentMembersOfGroup(MMM::BimNodeType::Group::left_hand, t_min);
-        MMM::BimNodeTypePtr right;
-        for(const MMM::BimNodeTypePtr& node: rightGroup){
+        std::vector<MMM::BimNodeType*> rightGroup = scene->returnCurrentMembersOfGroup(MMM::BimNodeType::Group::right_hand, t_min);
+        std::vector<MMM::BimNodeType*> leftGroup = scene->returnCurrentMembersOfGroup(MMM::BimNodeType::Group::left_hand, t_min);
+        MMM::BimNodeType* right;
+        for(MMM::BimNodeType* node: rightGroup){
             if(node->name == "right_hand"){
                 right = node;
             }
@@ -44,7 +44,7 @@ BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_ma
             }
         }
         avg_vel_right = avg_vel_right/timestep_counter;
-        if(avg_vel_right.norm() < params.vel_threshold){ // not moving
+        if(avg_vel_right.norm() < params.velThreshold){ // not moving
             if(rightGroup.size() == 1){
                 this->category = BimanualLabel::unimanual_left;
                 unimanual_left = true;
@@ -55,8 +55,8 @@ BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_ma
         Eigen::Vector3f avg_vel_left = Eigen::Vector3f::Zero();
         timestep_counter = 0;
 
-        MMM::BimNodeTypePtr left;
-        for(const MMM::BimNodeTypePtr& node: leftGroup){
+        MMM::BimNodeType* left;
+        for(MMM::BimNodeType* node: leftGroup){
             if(node->name == "left_hand"){
                 left = node;
             }
@@ -69,7 +69,7 @@ BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_ma
         }
 
         avg_vel_left = avg_vel_left/timestep_counter;
-        if(avg_vel_left.norm() < params.vel_threshold){
+        if(avg_vel_left.norm() < params.velThreshold){
             if(unimanual_left){
                 this->category = BimanualLabel::no_motion;
             }else{
@@ -91,12 +91,12 @@ BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_ma
     //
     else{
             // get element of hand group interaction list which has contact which belongs to group left_hand
-            std::vector<MMM::BimNodeTypePtr> leftHandgroupInteraction = scene->returnCurrentMembersOfGroup(
+            std::vector<MMM::BimNodeType*> leftHandgroupInteraction = scene->returnCurrentMembersOfGroup(
                         MMM::BimNodeType::Group::left_hand, t_min);
-            std::vector<MMM::BimNodeTypePtr> rightHandgroupInteraction = scene->returnCurrentMembersOfGroup(
+            std::vector<MMM::BimNodeType*> rightHandgroupInteraction = scene->returnCurrentMembersOfGroup(
                         MMM::BimNodeType::Group::right_hand, t_min);
 
-            MMM::BimNodeTypePtr mainHandNode;
+            MMM::BimNodeType* mainHandNode;
             std::string otherHandName;
             BimanualLabel mainCategory = BimanualLabel::undefined;
             BimanualLabel otherCategory = BimanualLabel::undefined;
@@ -120,7 +120,7 @@ BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_ma
             }else{
                 throw std::runtime_error("Right hand group interaction list is empty");
             }
-            for(const MMM::BimNodeTypePtr& node: leftHandgroupInteraction){
+            for(MMM::BimNodeType* node: leftHandgroupInteraction){
                 std::string test = node->getGroupidentityAsString(scene->getNearestTimestep(t_min));
                 if(node->getGroupidentityAsString(scene->getNearestTimestep(t_min)) == otherHandName){
                     // initialize all values
@@ -157,7 +157,7 @@ BimClassifier::BimClassifier(const MMM::BimScene* scene, float t_min, float t_ma
                     avg_ang_vel_main = avg_ang_vel_main/counter;
                     float ang_factor = 100;
                     avg_vel_diff_norm = avg_vel_diff_norm/counter;
-                    if(diff_hand_offset < params.offset_threshold && scene->gethandGroupInteractionListSizeWithoutPadding(t_min) > 0){ //TODO: not yet tested!
+                    if(diff_hand_offset < params.offsetThreshold && scene->gethandGroupInteractionListSizeWithoutPadding(t_min) > 0){ //TODO: not yet tested!
                         this->category = BimanualLabel::tightly_coupled_sym;
                     }else if((avg_abs_vel_main.norm() + ang_factor*avg_ang_vel_main) < (avg_abs_vel_other.norm() + ang_factor*avg_ang_vel_other)){
                         // determine dominant hand

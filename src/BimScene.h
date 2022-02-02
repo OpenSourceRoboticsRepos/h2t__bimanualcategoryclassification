@@ -1,5 +1,5 @@
 #pragma once
-
+#include "BimParameter.h"
 #include "SemanticObjectRelations.h"
 #include "BimNodeType.h"
 #include <MMM/Motion/Motion.h>
@@ -51,7 +51,7 @@ public:
      * @param timestep
      * @return
      */
-    std::vector<MMM::BimNodeTypePtr> returnCurrentMembersOfGroup(const std::vector<BimNodeTypePtr> &fullgrouplist, const MMM::BimNodeType::Group group, float timestep) const;
+    std::vector<MMM::BimNodeType*> returnCurrentMembersOfGroup(const std::vector<std::unique_ptr<MMM::BimNodeType>> &fullgrouplist, const MMM::BimNodeType::Group group, float timestep) const;
 
     /**
      * @brief returnCurrentMembersOfGroup
@@ -60,7 +60,7 @@ public:
      * @param timestep
      * @return
      */
-    std::vector<MMM::BimNodeTypePtr> returnCurrentMembersOfGroup(const MMM::BimNodeType::Group group, float timestep) const;
+    std::vector<MMM::BimNodeType*> returnCurrentMembersOfGroup(const MMM::BimNodeType::Group group, float timestep) const;
 
     /**
      * @brief extractMotionInformation: get the motion information for each node, saves data if BimParameters.motionDataExport is set to true
@@ -69,7 +69,7 @@ public:
      */
     void extractMotionInformation(MotionRecording &motions, const std::string& motionname);
 
-    MMM::BimNodeTypePtr getNodebyName(const std::string& name);
+    MMM::BimNodeType* getNodebyName(const std::string& name);
 
     int getHandGroupInteractionListSize(float t) const{
         return getHandGroupInteractionList(t).size();
@@ -78,7 +78,7 @@ public:
         float t = getNearestTimestep(timestep);
         return nopadding_handGroupInteractionLists.at(t).size();
     }
-    std::vector<MMM::BimNodeTypePtr> getHandGroupInteractionList(float timestep) const{
+    std::vector<MMM::BimNodeType*> getHandGroupInteractionList(float timestep) const{
         float t = getNearestTimestep(timestep);
         return handGroupInteractionLists.at(t);
     }
@@ -138,18 +138,16 @@ private:
     /// Including the timesteps of the motion
     std::vector<float> timestepList;
     /// List of all nodes included in the scene
-    std::vector<MMM::BimNodeTypePtr> nodeTypeList;
+    std::vector<std::unique_ptr<MMM::BimNodeType>> nodeTypeList;
     /// Contact graphs for each timestep
     std::map<float, semrel::SpatialGraph> graphs;
     std::map<float, semrel::SpatialGraph> nopadding_graphs;
     /// Nodes of the two hand groups which are in contact with each other for each timestep
-    std::map<float, std::vector<MMM::BimNodeTypePtr>> handGroupInteractionLists;
-    std::map<float, std::vector<MMM::BimNodeTypePtr>> nopadding_handGroupInteractionLists;
+    std::map<float, std::vector<MMM::BimNodeType*>> handGroupInteractionLists;
+    std::map<float, std::vector<MMM::BimNodeType*>> nopadding_handGroupInteractionLists;
 
 
 };
-
-typedef std::shared_ptr<BimScene> BimScenePtr;
 
 }
 
