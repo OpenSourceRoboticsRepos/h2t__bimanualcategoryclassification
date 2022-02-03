@@ -47,7 +47,7 @@ public:
      * @brief exportMotionDataCSV
      * @param motionname: defines name of directory where motion data is exported to
      */
-    void exportMotionDataCSV(const std::string& motionname, BimParameters params) const;
+    void exportMotionDataCSV(const std::string& motionname, const BimParameters params) const;
 
 
 

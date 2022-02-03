@@ -250,11 +250,11 @@ void BimScene::printCurrentGroupIdentities(float t) const
 
 }
 
-void BimScene::printHandGroupInteractions(float t)
+void BimScene::printHandGroupInteractions(float t) const
 {
     t = getNearestTimestep(t);
-    for(MMM::BimNode* m: handGroupInteractionLists[t]){
-        std::cout << m->name << " has group identity: " << m->getGroupIdentityAsString(t) << std::endl;//<< std::string(m->groupidentity);
+    for(MMM::BimNode* m: handGroupInteractionLists.at(t)){
+        std::cout << m->name << " has group identity: " << m->getGroupIdentityAsString(t) << std::endl;
     }
 }
 
@@ -299,7 +299,7 @@ void BimScene::extractMotionInformation(MMM::MotionRecording& motions, const std
     }
 }
 
-BimNode* BimScene::getNodebyName(const std::string& name)
+BimNode* BimScene::getNodebyName(const std::string& name) const
 {
     for (auto& member: nodeTypeList){
         if (member->name == name){
@@ -316,7 +316,7 @@ std::vector<BimNode *> BimScene::returnCurrentMembersOfGroup(BimNode::Group cons
     return returnCurrentMembersOfGroup(this->nodeTypeList, group, timestep);
 }
 
-std::vector<SpatialGraph::Vertex> BimScene::findNeighborsWithRelation(SpatialGraph::Vertex vertex)
+std::vector<SpatialGraph::Vertex> BimScene::findNeighborsWithRelation(SpatialGraph::Vertex vertex) const
 {
     // Finds neighbors with certain relation
     auto outEdges = vertex.outEdges();

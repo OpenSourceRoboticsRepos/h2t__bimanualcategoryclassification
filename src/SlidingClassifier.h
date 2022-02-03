@@ -50,7 +50,7 @@ public:
 
 
 private:
-    MMM::BimanualLabel classifyWindow(const MMM::BimScene* scene, float t_min, float t_max);
+    MMM::BimanualLabel classifyWindow(const MMM::BimScene* scene, float t_min, float t_max) const;
     /// Struct including parameters for complete pipeline
     BimParameters params{};
     /// Scene graph for each timestep of the motion

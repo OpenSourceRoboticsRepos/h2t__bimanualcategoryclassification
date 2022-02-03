@@ -132,7 +132,7 @@ void SlidingClassifier::getSegmentation(const MMM::MotionRecordingPtr& motions)
 
 }
 
-BimanualLabel SlidingClassifier::classifyWindow(const BimScene *scene, float t_min, float t_max)
+BimanualLabel SlidingClassifier::classifyWindow(const BimScene *scene, float t_min, float t_max) const
 {
     BimanualLabel category = BimanualLabel::undefined;
     //

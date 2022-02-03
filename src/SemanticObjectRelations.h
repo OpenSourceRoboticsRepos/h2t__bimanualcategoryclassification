@@ -28,21 +28,21 @@ public:
      * @param distanceEqualityThreshold: objects within this distance are considered in contact
      * @return contact graph
      */
-    semrel::SpatialGraph evaluateSpatialRelations(double timestep, float distanceEqualityThreshold = 30);
+    semrel::SpatialGraph evaluateSpatialRelations(double timestep, float distanceEqualityThreshold = 30) const;
 
     /**
      * @brief getSpatialGraphsFromContactRelationForInflation
      * @param inflateModelsInMM: how much models are inflated for contact detection
      * @return contact graphs for each timestep
      */
-    std::map<float, semrel::SpatialGraph> getSpatialGraphsFromContactRelationForInflation(float inflateModelsInMM);
+    std::map<float, semrel::SpatialGraph> getSpatialGraphsFromContactRelationForInflation(float inflateModelsInMM) const;
 
     /**
      * @brief getIt
      * @param timestep
      * @return map of shapes at timepoint t
      */
-    std::map<double, semrel::ShapeList>::iterator getIt(double timestep) {
+     std::map<double, semrel::ShapeList>::const_iterator getIt(double timestep) const{
         auto it = shapes.find(timestep);
         if (it == shapes.end()) {
             it = shapes.upper_bound(timestep);
@@ -84,7 +84,7 @@ private:
      * @param includeChildNodes
      * @return
      */
-    semrel::Shape* getBoxShape(const VirtualRobot::SceneObjectPtr& node, long id, VirtualRobot::SceneObject::VisualizationType visuType = VirtualRobot::SceneObject::Full, bool includeChildNodes = true);
+    semrel::Shape* getBoxShape(const VirtualRobot::SceneObjectPtr& node, long id, VirtualRobot::SceneObject::VisualizationType visuType = VirtualRobot::SceneObject::Full, bool includeChildNodes = true) const;
     /**
      * @brief add one shape to shape map
      * @param shape
@@ -96,7 +96,7 @@ private:
      * @param objects
      * @return list of contact points
      */
-    semrel::ContactPointList calculateContactPoints(const std::vector<semrel::Shape*> &objects);
+    semrel::ContactPointList calculateContactPoints(const std::vector<semrel::Shape*> &objects) const;
 
     /// map including all shapes
     std::map<double, semrel::ShapeList> shapes;

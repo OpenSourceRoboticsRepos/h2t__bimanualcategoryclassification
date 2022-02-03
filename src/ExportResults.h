@@ -12,7 +12,7 @@
 
 using namespace MMM;
 
-void exportResults(const MMM::MotionRecordingPtr& motions, const MMM::MotionRecordingPtr& referenceMotions, const std::string& motionname, BimParameters params)
+void exportResults(const MMM::MotionRecordingPtr& motions, const MMM::MotionRecordingPtr& referenceMotions, const std::string& motionname, const BimParameters params)
 {
     MMM::MotionRecordingSegmentPtr mosegment = motions->getSegment();
     MMM::MotionSegmentationList mosegmentationList = mosegment->getSegmentations();

@@ -91,7 +91,7 @@ SemObjRelations::SemObjRelations(const MMM::MotionRecordingPtr& motions, double 
 }
 
 
-Shape* SemObjRelations::getBoxShape(const VirtualRobot::SceneObjectPtr& node, long id, VirtualRobot::SceneObject::VisualizationType visuType, bool includeChildNodes) {
+Shape* SemObjRelations::getBoxShape(const VirtualRobot::SceneObjectPtr& node, long id, VirtualRobot::SceneObject::VisualizationType visuType, bool includeChildNodes) const{
     VirtualRobot::VisualizationNodePtr vis = node->getVisualization(visuType);
     if (includeChildNodes) {
         std::vector<VirtualRobot::VisualizationNodePtr> nodes;
@@ -143,7 +143,7 @@ void SemObjRelations::addShape(Shape* shape, double timestep) {
     shapes.at(timestep).emplace_back(shape);
 }
 
-SpatialGraph SemObjRelations::evaluateSpatialRelations(double timestep, float distanceEqualityThreshold) {
+SpatialGraph SemObjRelations::evaluateSpatialRelations(double timestep, float distanceEqualityThreshold) const{
     auto it = getIt(timestep);
     if (it != shapes.end()) {
         if (it != shapes.begin()) {
@@ -161,7 +161,7 @@ SpatialGraph SemObjRelations::evaluateSpatialRelations(double timestep, float di
 
 }
 
-std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelationForInflation(float inflateModelsInMM)
+std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelationForInflation(float inflateModelsInMM) const
 {
     std::map<float, SpatialGraph> graphs;
     std::vector<float> timesteps;
@@ -277,7 +277,7 @@ void addSelfAndAllChildren(VirtualRobot::SceneObjectSetPtr& set, VirtualRobot::S
     }
 }
 
-semrel::ContactPointList SemObjRelations::calculateContactPoints(std::vector<semrel::Shape*> const& objects)
+semrel::ContactPointList SemObjRelations::calculateContactPoints(std::vector<semrel::Shape*> const& objects) const
 {
 
     semrel::ContactPointList result;

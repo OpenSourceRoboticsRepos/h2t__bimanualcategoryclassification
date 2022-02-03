@@ -69,7 +69,7 @@ public:
      */
     void extractMotionInformation(MotionRecording &motions, const std::string& motionname);
 
-    MMM::BimNode* getNodebyName(const std::string& name);
+    MMM::BimNode* getNodebyName(const std::string& name) const;
 
     int getHandGroupInteractionListSize(float t) const{
         return getHandGroupInteractionList(t).size();
@@ -111,7 +111,7 @@ public:
      * print all nodes in handgGroupInteractionList at timestep
      * @param timestep
      */
-    void printHandGroupInteractions(float timestep);
+    void printHandGroupInteractions(float timestep) const;
 
 private:
     /**
@@ -126,7 +126,7 @@ private:
      * @param vertex in graph corresponds to node
      * @return vertices which are in contact with quired vertex
      */
-    std::vector<semrel::SpatialGraph::Vertex> findNeighborsWithRelation(semrel::SpatialGraph::Vertex vertex);
+    std::vector<semrel::SpatialGraph::Vertex> findNeighborsWithRelation(semrel::SpatialGraph::Vertex vertex) const;
 
     /// Parameters used in complete category detection pipeline
     BimParameters params;

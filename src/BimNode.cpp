@@ -87,7 +87,7 @@ void BimNode::calcVelocityData()
     }
 }
 
-void BimNode::exportMotionDataCSV(const std::string& motionname, BimParameters params) const
+void BimNode::exportMotionDataCSV(const std::string& motionname, const BimParameters params) const
 {
     std::filesystem::path basepath = std::filesystem::current_path();
     std::filesystem::current_path(params.motionDataPath);
