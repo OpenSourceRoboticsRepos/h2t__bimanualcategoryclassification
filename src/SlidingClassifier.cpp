@@ -235,8 +235,8 @@ BimanualLabel SlidingClassifier::classifyWindow(const BimScene *scene, float t_m
                 throw std::runtime_error("Right hand group interaction list is empty");
             }
             for(MMM::BimNode* node: leftHandgroupInteraction){
-                std::string test = node->getGroupidentityAsString(scene->getNearestTimestep(t_min));
-                if(node->getGroupidentityAsString(scene->getNearestTimestep(t_min)) == otherHandName){
+                std::string test = node->getGroupIdentityAsString(scene->getNearestTimestep(t_min));
+                if(node->getGroupIdentityAsString(scene->getNearestTimestep(t_min)) == otherHandName){
                     // initialize all values
                     Eigen::Vector3f avg_vel_diff = Eigen::Vector3f::Zero();
                     float avg_vel_diff_norm = 0.0;

@@ -24,9 +24,9 @@ BimNode::BimNode(std::string name)
     this->name = std::move(name);
 }
 
-std::string BimNode::getGroupidentityAsString(double t)
+std::string BimNode::getGroupIdentityAsString(double t) const
 {
-    switch(this->groupidentities[t]){
+    switch(this->groupIdentities.at(t)){
         case Group::left_hand: return "left_hand";
         case Group::right_hand: return "right_hand";
         case Group::background: return "background";
@@ -87,7 +87,7 @@ void BimNode::calcVelocityData()
     }
 }
 
-void BimNode::exportMotionDataCSV(const std::string& motionname, BimParameters params)
+void BimNode::exportMotionDataCSV(const std::string& motionname, BimParameters params) const
 {
     std::filesystem::path basepath = std::filesystem::current_path();
     std::filesystem::current_path(params.motionDataPath);
@@ -111,6 +111,7 @@ void BimNode::exportMotionDataCSV(const std::string& motionname, BimParameters p
          velFile.close();
     }
 }
+
 
 
 

@@ -33,7 +33,7 @@ namespace MMM
         bool motionDataExport = false;
 
 
-        void checkBimanualCategoryDetectionParameters(){
+        void checkBimanualCategoryDetectionParameters() const{
 
             if(windowSize <= 0){
                 throw std::runtime_error("[PARAMETER ERROR] Window size has to be positive int");

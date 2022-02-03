@@ -11,7 +11,6 @@
 namespace MMM
 {
 
-
 class BimNode
 {
 public:
@@ -48,7 +47,8 @@ public:
      * @brief exportMotionDataCSV
      * @param motionname: defines name of directory where motion data is exported to
      */
-    void exportMotionDataCSV(const std::string& motionname, BimParameters params);
+    void exportMotionDataCSV(const std::string& motionname, BimParameters params) const;
+
 
 
     /**
@@ -56,13 +56,13 @@ public:
      * @param t timestep
      * @return name of the group identity of the node at time t
      */
-    std::string getGroupidentityAsString(double t); // todo: not input double but use othter option
+    std::string getGroupIdentityAsString(double t) const;
 
 
     /// unique node name
     std::string name;
     /// group identity of node for each timestep
-    std::map<double, Group> groupidentities;
+    std::map<double, Group> groupIdentities;
     /// motion data for each timestep
     std::map<double, Eigen::Vector3f> positions;
     std::map<double, Eigen::Matrix3f> orientations;
@@ -74,6 +74,7 @@ private:
 
 
 };
+
 
 }
 

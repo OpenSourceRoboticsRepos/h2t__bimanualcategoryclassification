@@ -105,7 +105,7 @@ public:
      * print group identites of all nodes at timestep
      * @param timestep
      */
-    void printCurrentGroupIdentities(float timestep);
+    void printCurrentGroupIdentities(float timestep) const;
     /**
      * @brief printHandGroupInteractions
      * print all nodes in handgGroupInteractionList at timestep
@@ -128,8 +128,6 @@ private:
      */
     std::vector<semrel::SpatialGraph::Vertex> findNeighborsWithRelation(semrel::SpatialGraph::Vertex vertex);
 
-    bool isNotInHandGroupInteractionList(std::vector<MMM::BimNode*> nodeList, MMM::BimNode* node);
-
     /// Parameters used in complete category detection pipeline
     BimParameters params;
     /// Input motion
@@ -149,6 +147,8 @@ private:
 
 
 };
+
+
 
 }
 
