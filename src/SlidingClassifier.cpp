@@ -271,7 +271,7 @@ BimanualLabel SlidingClassifier::classifyWindow(const BimScene *scene, float t_m
                     avg_ang_vel_main = avg_ang_vel_main/counter;
                     float ang_factor = 100;
                     avg_vel_diff_norm = avg_vel_diff_norm/counter;
-                    if(diff_hand_offset < params.offsetThreshold && scene->gethandGroupInteractionListSizeWithoutPadding(t_min) > 0){ //TODO: not yet tested!
+                    if(diff_hand_offset < params.offsetThreshold && scene->gethandGroupInteractionListSizeWithoutPadding(t_min) > 0){
                         category = BimanualLabel::tightly_coupled_sym;
                     }else if((avg_abs_vel_main.norm() + ang_factor*avg_ang_vel_main) < (avg_abs_vel_other.norm() + ang_factor*avg_ang_vel_other)){
                         // determine dominant hand

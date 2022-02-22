@@ -173,7 +173,7 @@ std::map<float, SpatialGraph> SemObjRelations::getSpatialGraphsFromContactRelati
     }
 
     std::vector<std::pair<std::string, std::string>> endEffectorNames =
-        {std::make_pair("Hand L Palm", "left_hand"), std::make_pair("Hand R Palm", "right_hand")}; // TODO ONLY MMM!
+        {std::make_pair("Hand L Palm", "left_hand"), std::make_pair("Hand R Palm", "right_hand")};
 
 
     bool firsttimestep = true;
