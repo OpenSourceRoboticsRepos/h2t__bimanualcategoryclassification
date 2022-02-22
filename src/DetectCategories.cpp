@@ -31,6 +31,8 @@ int main(int argc, char *argv[]) {
     }
 
     // Setting parameters
+    std::filesystem::path basepath = std::filesystem::current_path();
+    std::cout << "BASEPATH IS:   " << basepath << std::endl;
     struct BimParameters params{};
     params.windowSize = 10;
     params.useBoxes = false;  // switch here between using bounding boxes and more precise contacts
@@ -41,8 +43,8 @@ int main(int argc, char *argv[]) {
     params.defragmentThresholdMin = 0.02;
     params.padding = 8.0;
     params.paddingMin = 3.0;
-    params.segmentationResultsPath = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/Evaluation";
-    params.motionDataPath = "/home/krebs/mounts/share/Vicon_Data/Vicon/OML/Bimanual_Manipulation_Dataset_Motion_Primitives/1723/BimanualSegmentation/data";
+    params.segmentationResultsPath = "../data/Evaluation";
+    params.motionDataPath = "../data/MotionData";
 
 
     try {

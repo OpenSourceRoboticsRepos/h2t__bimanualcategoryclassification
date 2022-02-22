@@ -14,7 +14,6 @@ set(SOURCE_FILES
     DetectCategories.cpp
     BimNode.cpp
     BimScene.cpp
-    #BimClassifier.cpp
     SlidingClassifier.cpp
     SemanticObjectRelations.cpp
 )
@@ -23,7 +22,6 @@ set(HEADER_FILES
     DetectCategoriesConfiguration.h
     BimNode.h
     BimScene.h
-    #BimClassifier.h
     SlidingClassifier.h
     HandleMotionsWithoutModel.h
     SemanticObjectRelations.h
@@ -79,6 +77,7 @@ install(
 
 add_definitions(-DMMMTools_LIB_DIR="${MMMTools_LIB_DIR}")
 add_definitions(-DMMMTools_SRC_DIR="${MMMTools_SOURCE_DIR}")
+
 
 ###########################################################
 #### Compiler configuration                            ####

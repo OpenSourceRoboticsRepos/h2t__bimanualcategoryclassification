@@ -21,14 +21,16 @@ void handleMissingModelFilePath(std::filesystem::path &modelFilePath) {
     std::filesystem::path mmmDefaultPath = mmmtoolsSourceDir / "data/Model/Winter/mmm.xml";
     std::filesystem::path mmmDefaultFilePath(mmmDefaultPath);
 
-    std::string defaultPath = settings.value("model/searchpath", QString::fromStdString(mmmtoolsSourceDir) + "/data/Model/Objects").toString().toStdString();
+
+    std::filesystem::path cwd = std::filesystem::current_path();
+
+    std::filesystem::path currentProject = std::string(MMMBimCatDetection_BASE_DIR);
+    std::string defaultPath = settings.value("model/searchpath", QString::fromStdString(currentProject) + "/../data/Models").toString().toStdString();
 
     std::string fileName = modelFilePath.stem();
     std::filesystem::path objectDefaultPath = defaultPath + "/" + fileName + "/" + fileName + ".xml";
-    std::string folderName = modelFilePath.parent_path().filename();
-    std::filesystem::path objectDefaultPath2 = defaultPath + "/" + folderName + "/" + fileName + ".xml";
-    std::filesystem::path objectDefaultPath3 = homedir + "/mounts/share/Vicon_Data/Vicon/OML/Dokumentation_und_Bilder/Objects/" + fileName + "/" + fileName + ".xml";
-    std::filesystem::path objectDefaultPath4 =  "/common/share/Vicon_Data/Vicon/OML/Dokumentation_und_Bilder/Objects";
+
+
 
     if (modelFilePath.generic_string().find("mmm.xml") != std::string::npos && MMM::xml::isValid(mmmDefaultFilePath)) {
         modelFilePath = mmmDefaultPath;
@@ -36,15 +38,6 @@ void handleMissingModelFilePath(std::filesystem::path &modelFilePath) {
     } else if (MMM::xml::isValid(objectDefaultPath)) {
         modelFilePath = objectDefaultPath;
         std::cout << "Loading missing object model file from default path '" + objectDefaultPath.generic_string() + "'" << std::endl;
-    } else if (MMM::xml::isValid(objectDefaultPath2)) {
-        modelFilePath = objectDefaultPath2;
-        std::cout << "Loading missing object model file from default path '" + objectDefaultPath2.generic_string() + "'" << std::endl;
-    } else if (MMM::xml::isValid(objectDefaultPath3)) {
-        modelFilePath = objectDefaultPath3;
-        std::cout << "Loading missing object model file from default path '" + objectDefaultPath3.generic_string() + "'" << std::endl;
-    } else if (MMM::xml::isValid(objectDefaultPath4)) {
-        modelFilePath = objectDefaultPath4;
-        std::cout << "Loading missing object model file from default path '" + objectDefaultPath4.generic_string() + "'" << std::endl;
     }else {
         QSettings settings;
         QString storedSearchPath = "model/searchpath/" + QString::fromStdString(fileName);
