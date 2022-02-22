@@ -1,0 +1,48 @@
+{
+  "modules": {
+    "simox": {
+      "update": {
+        "git": {
+          "default_checkout_ref": "bimanualTaxonomy2022"
+        }
+      }
+    },
+    "mmm/core": {
+      "update": {
+        "git": {
+          "default_checkout_ref": "bimanualTaxonomy2022"
+        }
+      }
+    },
+    "mmm/tools": {
+      "update": {
+        "git": {
+          "default_checkout_ref": "bimanualTaxonomy2022"
+        }
+      }
+    },
+    "research/bimanual_category_classification": {
+      "update": {
+        "git": {
+          "default_checkout_ref": "main"
+        }
+      }
+    }
+  },
+  "global": {
+    "prepare": {
+      "cmake": {
+        "definitions": {
+          "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+        }
+      }
+    },
+    "build": {
+      "cmake": {
+        "env": {
+          "CMAKE_BUILD_PARALLEL_LEVEL": "4"
+        }
+      }
+    }
+  }
+}
