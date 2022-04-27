@@ -1,0 +1,90 @@
+#ifndef EXTERNALDATASET_H
+#define EXTERNALDATASET_H
+
+#include <mutex>
+#include <SimoxUtility/json/json.hpp>
+#include "BimScene.h"
+
+using json = nlohmann::json;
+
+struct ClassCandidate
+{
+    std::string className;
+    int classIndex;
+    float certainty;
+    //::armarx::DrawColor24Bit color;
+};
+
+struct BoundingBox3D
+{
+    float x0;
+    float y0;
+    float z0;
+    float x1;
+    float y1;
+    float z1;
+};
+
+struct Color{
+    int r;
+    int g;
+    int b;
+};
+
+struct Objects3D
+{
+    BoundingBox3D boundingBox;
+    float certainty;
+    int classIndex;
+    std::string className;
+    std::vector<int> color;
+    std::string instanceName;
+    BoundingBox3D pastBoundingBox;
+};
+
+void to_json(json& j, const BoundingBox3D bb)
+{
+    j = json
+    {
+        {"x0", bb.x0},
+        {"y0", bb.y0},
+        {"z0", bb.z0},
+        {"x1", bb.x1},
+        {"y1", bb.y1},
+        {"z1", bb.z1}
+    };
+}
+
+void to_json(json& j, const Objects3D obj)
+{
+    j = json
+    {
+        {"bounding_box", obj.boundingBox},
+        {"certainty", obj.certainty},
+        {"class_index", obj.classIndex},
+        {"class_name", obj.className},
+        {"colour", obj.color},
+        {"instance_name", obj.instanceName},
+        {"past_bounding_box", obj.pastBoundingBox}
+    };
+}
+
+class ExternalDataset
+{
+public:
+    ExternalDataset();
+
+    void createScene();
+
+
+private:
+
+    void importData(std::string path);
+
+    //MMM::BimScene bimScene;
+    std::vector<std::unique_ptr<MMM::BimNode>> nodeTypeList;
+    std::map<std::string, std::unique_ptr<MMM::BimNode>> nodeTypeMap;
+    std::mutex jsonMutex;
+};
+
+#endif // EXTERNALDATASET_H

@@ -12,6 +12,7 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_LIST_DIR}/etc/CMakeMo
 find_package(Simox REQUIRED)
 find_package(MMMCore QUIET)
 find_package(MMMTools QUIET)
+#find_package(VisionX REQUIRED)
 find_package(MPLIB QUIET)
 find_package(SemanticObjectRelations QUIET)
 if(SemanticObjectRelations_FOUND)

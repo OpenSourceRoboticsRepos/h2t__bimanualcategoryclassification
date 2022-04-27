@@ -80,7 +80,23 @@ void BimScene::assignGroupIdentities(const std::vector<std::string>& backgrounde
             maxTimestep = motion->getMaxTimestep();
         }
     }*/
-    for(const std::string& name: backgroundelements){
+
+    std::cout << "IN ASSIGN GROUP IDENTITIES" << std::endl;
+
+    std::vector<std::string> actualBackgroundElements;
+    for(const std::string& backelement: backgroundelements){
+        bool exists = false;
+        for(auto& node : nodeTypeList){
+            if(node->name == backelement){
+                exists = true;
+            }
+        }
+        if(exists){
+            actualBackgroundElements.push_back(backelement);
+        }
+    }
+
+    for(const std::string& name: actualBackgroundElements){
         for(float timestep : timestepList){
             nodeTypeList.at(sem->getShapeID(name))->groupIdentities[timestep] = MMM::BimNode::Group::background;
         }

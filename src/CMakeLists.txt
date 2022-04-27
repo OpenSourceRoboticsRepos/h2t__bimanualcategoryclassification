@@ -16,6 +16,7 @@ set(SOURCE_FILES
     BimScene.cpp
     SlidingClassifier.cpp
     SemanticObjectRelations.cpp
+    externaldataset.cpp
 )
 
 set(HEADER_FILES
@@ -27,11 +28,14 @@ set(HEADER_FILES
     SemanticObjectRelations.h
     BimParameter.h
     ExportResults.h
+    externaldataset.h
 )
 
 ###########################################################
 #### CMake package configuration                       ####
 ###########################################################
+#find_package(VisionX REQUIRED)
+#set(EXTERNAL_LIBRARY_DIRS ${EXTERNAL_LIBRARY_DIRS} VisionXInterfaces VisionXCore VisionXPointCloud VisionXPointCloudTools)
 
 find_package(MMMCore REQUIRED)
 set(EXTERNAL_LIBRARY_DIRS ${EXTERNAL_LIBRARY_DIRS} MMMCore ModelPoseSensor KinematicSensor)

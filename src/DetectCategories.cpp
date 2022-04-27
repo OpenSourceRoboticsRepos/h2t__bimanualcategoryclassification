@@ -77,6 +77,10 @@ int main(int argc, char *argv[]) {
         //bimScene->printCurrentGroupIdentities(0);
         //bimScene->printHandGroupInteractions(0);
 
+
+        // for KIT Bimanual Actions Dataset
+        // Alternative scene creation
+
         // Classification
         std::cout << " --- Get categories --- " << std::endl;
         MMM::SlidingClassifier sliClas(&bimScene, params);
