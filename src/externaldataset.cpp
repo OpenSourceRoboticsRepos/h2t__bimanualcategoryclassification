@@ -1,14 +1,9 @@
 #include "externaldataset.h"
 
 #include <Eigen/Geometry>
-//#include <ArmarXGui/libraries/StructuralJson/JPathNavigator.h>
-//#include <ArmarXGui/libraries/StructuralJson/StructuralJsonParser.h>
-//#include <RobotAPI/libraries/SimpleJsonLogger/SimpleJsonLoggerEntry.h>
 
 #include <SimoxUtility/json/io.h>
 #include <SimoxUtility/json/json.hpp>
-
-
 
 // STD/STL
 #include <filesystem>
@@ -16,42 +11,30 @@
 #include <iomanip>
 #include <thread>
 
-// Boost
-//#include <boost/algorithm/string.hpp>
-//#include <boost/algorithm/string/split.hpp>
-
-// JSON
-//#include <nlohmann/json.hpp>
-
-// ArmarX
-//#include <ArmarXCore/core/exceptions/local/ExpressionException.h>
-
-// VisionX
-//#include <VisionX/interface/components/OpenPoseEstimationInterface.h>
-//#include <VisionX/tools/ImageUtil.h>
-
 
 namespace OTHERDATASET
 {
+
+ExternalDataset::ExternalDataset(MMM::BimParameters params)
+{
+    this->params = params;
+}
 
 ExternalDataset::ExternalDataset()
 {
 
 }
 
-void ExternalDataset::createScene()
+/*MMM::BimScene ExternalDataset::createScene()
 {
-
-    // for all each frame in folder, or do this is import Data?
-
-    // fill nodeTypeList
-
-    // vgl. bimScene->extractMotionInformation
-
-    // fill handGroupInteractionList
+    std::string path = "test"; // TODO!!!
+    importData(path);
+    evaluateContacts(path);
+    MMM::BimScene scene(nodeTypeMap, handGroupInteractionLists, params);
+    return scene;
 
 
-}
+}*/
 
 void ExternalDataset::importData(std::string path)
 {
@@ -78,7 +61,7 @@ void ExternalDataset::importData(std::string path)
         if(first){
 
             for(Objects3D obj: objectsInFrame){
-                nodeTypeList.push_back(std::make_unique<MMM::BimNode>(obj.className));
+                //nodeTypeList.push_back(std::make_unique<MMM::BimNode>(obj.className));
                 nodeTypeMap[obj.className] = std::make_unique<MMM::BimNode>(obj.className);
             }
             first = false;
@@ -115,7 +98,6 @@ void ExternalDataset::evaluateContacts(std::string path)
     std::string task = "task_1_k_cooking";
     std::string take = "take_" + std::to_string(take_number);
 
-    bool first = true;
     int frame = 0;
     for(int i = 0; i < 10; i ++, frame++){ // TODO: iterate over all frames
         // read json
@@ -127,11 +109,49 @@ void ExternalDataset::evaluateContacts(std::string path)
         std::vector<Objects3D> objects;
         j2.get_to(objects);
 
-        for(SpatialRelation rel: rels){
-            if(rel.relationName == "contact"){
-                // add to contact graph
-                //objects.at(rel.objectIndex)
-                //objects.at(rel.subjectIndex)
+        //for(const std::unique_ptr<MMM::BimNode> &node: nodeTypeList){// todo should iterate over nodetypemap
+        for(auto &node: nodeTypeMap){
+            if(node.second->groupIdentities[frame] != MMM::BimNode::Group::background){
+                if(node.second->name == "right_hand"){
+                    node.second->groupIdentities[frame] = MMM::BimNode::Group::right_hand;
+                }else if(node.second->name == "left_hand"){
+                    node.second->groupIdentities[frame] = MMM::BimNode::Group::left_hand;
+                }else{
+                    node.second->groupIdentities[frame] = MMM::BimNode::Group::undefined;
+                }
+            }
+        }
+
+        // directly assign group identities here
+        bool changed = true;
+        while(changed){
+            changed = false;
+            for(SpatialRelation rel: rels){
+                if(rel.relationName == "contact"){ // Question: is contact relation given once or twice?? In both directions? Currently assumed that both are given, therefore we only check one direction
+                    if(objects.at(rel.objectIndex).className == "left_hand"){
+                        std::string contactObject = objects.at(rel.subjectIndex).className;
+                        if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::undefined){
+                            nodeTypeMap[contactObject]->groupIdentities[frame] = MMM::BimNode::Group::left_hand;
+                            changed = true;
+                        }else if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::right_hand) {
+                            // add to hand group interaction list
+                            handGroupInteractionLists[frame].push_back(&*nodeTypeMap[contactObject]); // WHAT????
+                            // add to hand group interaction list
+                            // changed? I do not think so..
+                        }
+                    }
+                    if(objects.at(rel.objectIndex).className == "right_hand"){
+                        std::string contactObject = objects.at(rel.subjectIndex).className;
+                        if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::undefined){
+                            nodeTypeMap[contactObject]->groupIdentities[frame] = MMM::BimNode::Group::right_hand;
+                            changed = true;
+                        }else if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::left_hand) {
+                            // add to hand group interaction list
+                            handGroupInteractionLists[frame].push_back(&*nodeTypeMap[contactObject]); // WHAT????
+                            // changed? I do not think so..
+                        }
+                    }
+                }
             }
         }
 

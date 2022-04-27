@@ -3,6 +3,7 @@
 
 #include <mutex>
 #include <SimoxUtility/json/json.hpp>
+#include "BimParameter.h"
 #include "BimScene.h"
 
 using json = nlohmann::json;
@@ -30,14 +31,6 @@ void from_json(const json& j, SpatialRelation& sr)
     j["relation_name"].get_to(sr.relationName);
     j["subject_index"].get_to(sr.subjectIndex);
 }
-
-struct ClassCandidate
-{
-    std::string className;
-    int classIndex;
-    float certainty;
-    //::armarx::DrawColor24Bit color;
-};
 
 struct BoundingBox3D
 {
@@ -117,9 +110,10 @@ void from_json(const json& j, Objects3D& obj)
 class ExternalDataset
 {
 public:
+    ExternalDataset(MMM::BimParameters params);
     ExternalDataset();
 
-    void createScene();
+    //MMM::BimScene createScene();
 
 
 private:
@@ -128,9 +122,11 @@ private:
     void evaluateContacts(std::string path);
 
     //MMM::BimScene bimScene;
-    std::vector<std::unique_ptr<MMM::BimNode>> nodeTypeList;
+    //std::vector<std::unique_ptr<MMM::BimNode>> nodeTypeList;
     std::map<std::string, std::unique_ptr<MMM::BimNode>> nodeTypeMap;
+    std::map<float, std::vector<MMM::BimNode*>> handGroupInteractionLists;
     std::mutex jsonMutex;
+    MMM::BimParameters params;
 };
 }
 #endif // EXTERNALDATASET_H

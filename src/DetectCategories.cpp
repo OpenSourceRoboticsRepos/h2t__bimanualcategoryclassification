@@ -92,6 +92,15 @@ int main(int argc, char *argv[]) {
             // for KIT Bimanual Actions Dataset
             // Alternative scene creation
             //ExternalDataset kitBAD;
+            //MMM::BimScene bimScene = kitBAD->createScene();
+            /*std::cout << " --- Get categories --- " << std::endl;
+            MMM::SlidingClassifier sliClas(&bimScene, params);
+            sliClas.classifyWithSlidingWindow();*/
+
+            // Alternative way to get segmentation
+            //sliClas.saveSegmentationWithoutMotion();
+
+            // Reference solution needs to be computed somewhere outside
         }
 
 

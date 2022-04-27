@@ -132,6 +132,70 @@ void SlidingClassifier::getSegmentation(const MMM::MotionRecordingPtr& motions)
 
 }
 
+void SlidingClassifier::saveSegmentationWithoutMotion()
+{
+    // first part of getSegmentation
+    std::vector<double> timesteps;
+    for(const auto& timestep : scene->getNodebyName("left_hand")->positions){
+        timesteps.push_back(timestep.first);
+    }
+    int t = 0;
+    BimanualLabel prevCategory = BimanualLabel::undefined;
+    bool first = true;
+    for(const BimanualLabel cat: categories){
+        if(first){
+            prevCategory = cat;
+            segCategories.emplace_back(timesteps[t], prevCategory);
+            first = false;
+        }
+        if(cat!= prevCategory){
+            prevCategory = cat;
+            segCategories.emplace_back(timesteps[t], prevCategory);
+        }
+        t++;
+    }
+
+    // defragmentation of segmentation
+    defragmetSegmentation();
+
+    // create result map
+    /*std::string prevCategoryName;
+    std::map<double, std::string> segmentation;
+    for(auto & segCategorie : segCategories){
+        if(prevCategoryName.empty()){
+            prevCategoryName = segCategorie.second._to_string();
+            segmentation.insert(std::make_pair(segCategorie.first, prevCategoryName));
+        }
+        if(segCategorie.second._to_string() != prevCategoryName){
+            prevCategoryName = segCategorie.second._to_string();
+            segmentation.insert(std::make_pair(segCategorie.first, prevCategoryName));
+        }
+    }*/
+
+    //write results to file
+
+
+    std::string motionname = "testname"; //todo
+    std::filesystem::path basepath = std::filesystem::current_path();
+    std::filesystem::current_path(params.segmentationResultsPath);
+    std::filesystem::create_directory(motionname);
+    std::filesystem::path motionpath = params.segmentationResultsPath / motionname;
+    std::filesystem::current_path(basepath);
+
+    // export framewise result of rule-based classification
+    std::filesystem::path posFileName = motionpath / "prediction.csv";
+    std::ofstream posFile (posFileName.string());
+
+    std::string label;
+    for(const auto& cat: segCategories){
+            label = cat.second;
+            posFile << label << std::endl;
+    }
+
+
+    posFile.close();
+}
+
 BimanualLabel SlidingClassifier::classifyWindow(const BimScene *scene, float t_min, float t_max) const
 {
     BimanualLabel category = BimanualLabel::undefined;

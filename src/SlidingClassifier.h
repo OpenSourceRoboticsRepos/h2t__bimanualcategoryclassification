@@ -46,6 +46,7 @@ public:
 
 
     void getSegmentation(const MMM::MotionRecordingPtr& motions);
+    void saveSegmentationWithoutMotion();
 
 
 
