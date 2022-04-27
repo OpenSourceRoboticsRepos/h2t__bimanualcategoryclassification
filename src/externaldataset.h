@@ -6,6 +6,30 @@
 #include "BimScene.h"
 
 using json = nlohmann::json;
+namespace OTHERDATASET
+{
+struct SpatialRelation{
+    int objectIndex;
+    std::string relationName;
+    int subjectIndex;
+};
+
+void to_json(json& j, const SpatialRelation sr)
+{
+    j = json
+    {
+        {"object_index", sr.objectIndex},
+        {"relation_name", sr.relationName},
+        {"subject_index", sr.subjectIndex}
+    };
+}
+
+void from_json(const json& j, SpatialRelation& sr)
+{
+    j["object_index"].get_to(sr.objectIndex);
+    j["relation_name"].get_to(sr.relationName);
+    j["subject_index"].get_to(sr.subjectIndex);
+}
 
 struct ClassCandidate
 {
@@ -55,6 +79,16 @@ void to_json(json& j, const BoundingBox3D bb)
     };
 }
 
+void from_json(const json& j, BoundingBox3D& bb)
+{
+    j["x0"].get_to(bb.x0);
+    j["y0"].get_to(bb.y0);
+    j["z0"].get_to(bb.z0);
+    j["x1"].get_to(bb.x1);
+    j["y1"].get_to(bb.y1);
+    j["z1"].get_to(bb.z1);
+}
+
 void to_json(json& j, const Objects3D obj)
 {
     j = json
@@ -69,6 +103,17 @@ void to_json(json& j, const Objects3D obj)
     };
 }
 
+void from_json(const json& j, Objects3D& obj)
+{
+    j["bounding_box"].get_to(obj.boundingBox);
+    j["certainty"].get_to(obj.certainty);
+    j["class_index"].get_to(obj.classIndex);
+    j["class_name"].get_to(obj.className);
+    j["colour"].get_to(obj.color);
+    j["instance_name"].get_to(obj.instanceName);
+    j["past_bounding_box"].get_to(obj.pastBoundingBox);
+}
+
 class ExternalDataset
 {
 public:
@@ -80,11 +125,12 @@ public:
 private:
 
     void importData(std::string path);
+    void evaluateContacts(std::string path);
 
     //MMM::BimScene bimScene;
     std::vector<std::unique_ptr<MMM::BimNode>> nodeTypeList;
     std::map<std::string, std::unique_ptr<MMM::BimNode>> nodeTypeMap;
     std::mutex jsonMutex;
 };
-
+}
 #endif // EXTERNALDATASET_H

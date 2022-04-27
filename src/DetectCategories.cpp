@@ -9,7 +9,7 @@
 #include <MMM/Motion/MotionReaderXML.h>
 #include <MMM/Motion/Plugin/ModelPosePlugin/ModelPoseSensor.h>
 #include <MMM/Motion/Plugin/KinematicPlugin/KinematicSensor.h>
-
+//#include "externaldataset.h"
 #include <VirtualRobot/Robot.h>
 #include <VirtualRobot/RobotNodeSet.h>
 
@@ -31,6 +31,7 @@ int main(int argc, char *argv[]) {
     }
 
     // Setting parameters
+    bool originalDataset = true;
     std::filesystem::path basepath = std::filesystem::current_path();
     std::cout << "BASEPATH IS:   " << basepath << std::endl;
     struct BimParameters params{};
@@ -48,48 +49,53 @@ int main(int argc, char *argv[]) {
 
 
     try {
-        MMM::MotionReaderXMLPtr motionReader(new MMM::MotionReaderXML(true, false));
-        motionReader->setHandleMissingModelFile(handleMissingModelFilePath);
-        std::filesystem::path motionInputPath = configuration->inputMotionPath;
-        std::filesystem::path referenceMotionPath = configuration->inputMotionPath; //motionInputPath.parent_path().parent_path() / "Manual" / motionInputPath.filename();
-        MMM::MotionRecordingPtr motions = motionReader->loadMotionRecording(configuration->inputMotionPath);
+        if(originalDataset){
+            MMM::MotionReaderXMLPtr motionReader(new MMM::MotionReaderXML(true, false));
+            motionReader->setHandleMissingModelFile(handleMissingModelFilePath);
+            std::filesystem::path motionInputPath = configuration->inputMotionPath;
+            std::filesystem::path referenceMotionPath = configuration->inputMotionPath; //motionInputPath.parent_path().parent_path() / "Manual" / motionInputPath.filename();
+            MMM::MotionRecordingPtr motions = motionReader->loadMotionRecording(configuration->inputMotionPath);
 
-        // check if parameters are set
-        params.checkBimanualCategoryDetectionParameters();
+            // check if parameters are set
+            params.checkBimanualCategoryDetectionParameters();
 
-        // Get spatial relations
-        std::cout << " --- Get spatial relations --- " << std::endl;
-        double timestepDelta = 2.0 / 100.0;
-        bool endEffectors = true;
-        SemObjRelations sem(motions, timestepDelta, endEffectors, params.useBoxes);
+            // Get spatial relations
+            std::cout << " --- Get spatial relations --- " << std::endl;
+            double timestepDelta = 2.0 / 100.0;
+            bool endEffectors = true;
+            SemObjRelations sem(motions, timestepDelta, endEffectors, params.useBoxes);
 
-        // Extract Bimanual Scene
-        MMM::BimScene bimScene(&sem, motions, params);
+            // Extract Bimanual Scene
+            MMM::BimScene bimScene(&sem, motions, params);
 
-        // Extract Motion Information
-        std::filesystem::path input(configuration->inputMotionPath);
-        bimScene.extractMotionInformation(*motions, input.stem());
+            // Extract Motion Information
+            std::filesystem::path input(configuration->inputMotionPath);
+            bimScene.extractMotionInformation(*motions, input.stem());
 
-        std::vector<std::string> backgroundobjects;
-        backgroundobjects.emplace_back("kitchen_sideboard");
-        bimScene.assignGroupIdentities(backgroundobjects);
-        // Print group identites and nodes in handGroupInteractionList at timestep= 0
-        //bimScene->printCurrentGroupIdentities(0);
-        //bimScene->printHandGroupInteractions(0);
+            std::vector<std::string> backgroundobjects;
+            backgroundobjects.emplace_back("kitchen_sideboard");
+            bimScene.assignGroupIdentities(backgroundobjects);
+            // Print group identites and nodes in handGroupInteractionList at timestep= 0
+            //bimScene->printCurrentGroupIdentities(0);
+            //bimScene->printHandGroupInteractions(0);
+            // Classification
+            std::cout << " --- Get categories --- " << std::endl;
+            MMM::SlidingClassifier sliClas(&bimScene, params);
+            sliClas.classifyWithSlidingWindow();
+            sliClas.getSegmentation(motions);
+
+            // Compare results to reference solution
+            MMM::MotionRecordingPtr referencemotion = motionReader->loadMotionRecording(referenceMotionPath);
+            exportResults(motions, referencemotion, input.stem(), params);
+
+        }else{
+            // for KIT Bimanual Actions Dataset
+            // Alternative scene creation
+            //ExternalDataset kitBAD;
+        }
 
 
-        // for KIT Bimanual Actions Dataset
-        // Alternative scene creation
 
-        // Classification
-        std::cout << " --- Get categories --- " << std::endl;
-        MMM::SlidingClassifier sliClas(&bimScene, params);
-        sliClas.classifyWithSlidingWindow();
-        sliClas.getSegmentation(motions);
-
-        // Compare results to reference solution
-        MMM::MotionRecordingPtr referencemotion = motionReader->loadMotionRecording(referenceMotionPath);
-        exportResults(motions, referencemotion, input.stem(), params);
 
     }
     catch (std::exception const& e)
