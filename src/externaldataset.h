@@ -15,7 +15,7 @@ struct SpatialRelation{
     int subjectIndex;
 };
 
-void to_json(json& j, const SpatialRelation sr)
+inline void to_json(json& j, const SpatialRelation sr)
 {
     j = json
     {
@@ -25,7 +25,7 @@ void to_json(json& j, const SpatialRelation sr)
     };
 }
 
-void from_json(const json& j, SpatialRelation& sr)
+inline void from_json(const json& j, SpatialRelation& sr)
 {
     j["object_index"].get_to(sr.objectIndex);
     j["relation_name"].get_to(sr.relationName);
@@ -59,7 +59,7 @@ struct Objects3D
     BoundingBox3D pastBoundingBox;
 };
 
-void to_json(json& j, const BoundingBox3D bb)
+inline void to_json(json& j, const BoundingBox3D bb)
 {
     j = json
     {
@@ -72,7 +72,7 @@ void to_json(json& j, const BoundingBox3D bb)
     };
 }
 
-void from_json(const json& j, BoundingBox3D& bb)
+inline void from_json(const json& j, BoundingBox3D& bb)
 {
     j["x0"].get_to(bb.x0);
     j["y0"].get_to(bb.y0);
@@ -82,7 +82,7 @@ void from_json(const json& j, BoundingBox3D& bb)
     j["z1"].get_to(bb.z1);
 }
 
-void to_json(json& j, const Objects3D obj)
+inline void to_json(json& j, const Objects3D obj)
 {
     j = json
     {
@@ -96,7 +96,7 @@ void to_json(json& j, const Objects3D obj)
     };
 }
 
-void from_json(const json& j, Objects3D& obj)
+inline void from_json(const json& j, Objects3D& obj)
 {
     j["bounding_box"].get_to(obj.boundingBox);
     j["certainty"].get_to(obj.certainty);
@@ -113,7 +113,7 @@ public:
     ExternalDataset(MMM::BimParameters params);
     ExternalDataset();
 
-    //MMM::BimScene createScene();
+    MMM::BimScene createScene();
 
 
 private:

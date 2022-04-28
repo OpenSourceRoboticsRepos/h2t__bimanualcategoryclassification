@@ -49,6 +49,10 @@ void BimNode::calcVelocityData()
     for (const auto& orielement: orientations){
         ori.push_back(orielement.second);
     }
+    bool hasOrientations = true;
+    if(orientations.size() == 0){
+        hasOrientations = false;
+    }
 
     // smooth position data with window_size 5
     std::vector<Eigen::Vector3f> means;
@@ -77,9 +81,12 @@ void BimNode::calcVelocityData()
         int bottom = std::max(0, i - 1);
         int top = std::min(size - 1, i + 1);
         // angular velocity
-        Eigen::Matrix3f rotdiff = ori[bottom].inverse()*ori[top];
-        Eigen::AngleAxisf newAngleAxis(rotdiff);
-        this->angvelocities.insert(std::make_pair(timesteps[i], float(newAngleAxis.angle())));
+        if(hasOrientations){
+            Eigen::Matrix3f rotdiff = ori[bottom].inverse()*ori[top];
+            Eigen::AngleAxisf newAngleAxis(rotdiff);
+            this->angvelocities.insert(std::make_pair(timesteps[i], float(newAngleAxis.angle())));
+        }
+
         // translational velocity
         Eigen::Vector3f posdiff = means[top] - means[bottom];
         float timediff = timesteps[top] - timesteps[bottom];

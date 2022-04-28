@@ -9,7 +9,7 @@
 #include <MMM/Motion/MotionReaderXML.h>
 #include <MMM/Motion/Plugin/ModelPosePlugin/ModelPoseSensor.h>
 #include <MMM/Motion/Plugin/KinematicPlugin/KinematicSensor.h>
-//#include "externaldataset.h"
+#include "externaldataset.h"
 #include <VirtualRobot/Robot.h>
 #include <VirtualRobot/RobotNodeSet.h>
 
@@ -31,7 +31,7 @@ int main(int argc, char *argv[]) {
     }
 
     // Setting parameters
-    bool originalDataset = true;
+    bool originalDataset = false;
     std::filesystem::path basepath = std::filesystem::current_path();
     std::cout << "BASEPATH IS:   " << basepath << std::endl;
     struct BimParameters params{};
@@ -91,14 +91,14 @@ int main(int argc, char *argv[]) {
         }else{
             // for KIT Bimanual Actions Dataset
             // Alternative scene creation
-            //ExternalDataset kitBAD;
-            //MMM::BimScene bimScene = kitBAD->createScene();
-            /*std::cout << " --- Get categories --- " << std::endl;
+            OTHERDATASET::ExternalDataset kitBAD;
+            MMM::BimScene bimScene = kitBAD.createScene();
+            std::cout << " --- Get categories --- " << std::endl;
             MMM::SlidingClassifier sliClas(&bimScene, params);
-            sliClas.classifyWithSlidingWindow();*/
+            sliClas.classifyWithSlidingWindow();
 
             // Alternative way to get segmentation
-            //sliClas.saveSegmentationWithoutMotion();
+            sliClas.saveSegmentationWithoutMotion();
 
             // Reference solution needs to be computed somewhere outside
         }

@@ -25,35 +25,54 @@ ExternalDataset::ExternalDataset()
 
 }
 
-/*MMM::BimScene ExternalDataset::createScene()
+MMM::BimScene ExternalDataset::createScene()
 {
     std::string path = "test"; // TODO!!!
     importData(path);
     evaluateContacts(path);
     MMM::BimScene scene(nodeTypeMap, handGroupInteractionLists, params);
+    //MMM::BimScene scene(nodeTypeMap, handGroupInteractionLists, params);
     return scene;
 
 
-}*/
+}
 
 void ExternalDataset::importData(std::string path)
 {
     int subject_number = 1;
     int take_number = 0;
-    // 3D Object including hands
+    // 3D Object including hands // todo: use params
     std::string path3DObjectPoses = "/home/krebs/data/bimacs_derived_data_3d_objects/bimacs_derived_data";
     std::string pathSpatialRelations = "/home/krebs/data/bimacs_derived_data_spatial_relations/bimacs_derived_data";
 
-    std::string pathCurrent = path3DObjectPoses + "subject_" + std::to_string(subject_number);
+    std::string pathCurrent = path3DObjectPoses + "/subject_" + std::to_string(subject_number);
 
-    std::string task = "task_1_k_cooking";
-    std::string take = "take_" + std::to_string(take_number);
+    std::string task = "/task_1_k_cooking";
+    std::string take = "/take_" + std::to_string(take_number);
+
+    path = pathCurrent + task + take + "/3d_objects";
 
     bool first = true;
     int frame = 0;
-    for(int i = 0; i < 10; i ++, frame++){ // TODO: iterate over all frames
+
+    // count number of files
+    auto dirIter = std::filesystem::directory_iterator(path);
+    int fileCount = 0;
+
+    for (auto& entry : dirIter)
+    {
+        if (entry.is_regular_file())
+        {
+            ++fileCount;
+        }
+    }
+
+
+    for(int i = 0; i < fileCount; i ++, frame++){ // TODO: iterate over all frames
         // read json
-        nlohmann::json j = nlohmann::read_json(path);
+        std::string filepath = path + "/frame_" + std::to_string(i) + ".json";
+        std::cout << "FILEPATH:  " << filepath << std::endl;
+        nlohmann::json j = nlohmann::read_json(filepath);
         //Objects3D obj;
         std::vector<Objects3D> objectsInFrame;
         j.get_to(objectsInFrame);
@@ -66,17 +85,26 @@ void ExternalDataset::importData(std::string path)
             }
             first = false;
         }
+
         // extract motion information (positions)
         for(Objects3D obj: objectsInFrame){
+
             Eigen::Vector3f position1(obj.boundingBox.x1, obj.boundingBox.y1, obj.boundingBox.z1);
             Eigen::Vector3f position0(obj.boundingBox.x0, obj.boundingBox.y0, obj.boundingBox.z0);
             Eigen::Vector3f position = position0 + 0.5*(position1-position0);
+            std::cout << "OBJECT:  "<< obj.className << "POSITION:  " << position << std::endl;
+            if(nodeTypeMap.count(obj.className) == 0){
+                nodeTypeMap[obj.className] = std::make_unique<MMM::BimNode>(obj.className);
+            }
             nodeTypeMap[obj.className]->positions.insert(std::make_pair(frame, position));
         }
     }
 
+
     // extract motion information (velocities)
+    std::cout << "CALCULATE VELCOITIES:  " << std::endl;
     for(const auto& node: nodeTypeMap){
+        std::cout << "CALCULATE VELCOITIES:  " << node.first << std::endl;
         node.second->calcVelocityData();
         /*if(this->params.motionDataExport){
             node->exportMotionDataCSV(motionname, params);
@@ -87,24 +115,44 @@ void ExternalDataset::importData(std::string path)
 
 void ExternalDataset::evaluateContacts(std::string path)
 {
+
     int subject_number = 1;
     int take_number = 0;
-    // 3D Object including hands
+    // 3D Object including hands // todo: use params
     std::string path3DObjectPoses = "/home/krebs/data/bimacs_derived_data_3d_objects/bimacs_derived_data";
     std::string pathSpatialRelations = "/home/krebs/data/bimacs_derived_data_spatial_relations/bimacs_derived_data";
 
-    std::string pathCurrent = path3DObjectPoses + "subject_" + std::to_string(subject_number);
+    //std::string pathCurrent = path3DObjectPoses + "/subject_" + std::to_string(subject_number);
 
-    std::string task = "task_1_k_cooking";
-    std::string take = "take_" + std::to_string(take_number);
+    std::string task = "/task_1_k_cooking";
+    std::string take = "/take_" + std::to_string(take_number);
+
+    std::string path3dobjects = path3DObjectPoses + "/subject_" + std::to_string(subject_number) + task + take + "/3d_objects";
+    std::string pathRelations = pathSpatialRelations + "/subject_" + std::to_string(subject_number) + task + take + "/spatial_relations";
+
+    // count number of files
+    auto dirIter = std::filesystem::directory_iterator(path3dobjects);
+    int fileCount = 0;
+
+    for (auto& entry : dirIter)
+    {
+        if (entry.is_regular_file())
+        {
+            ++fileCount;
+        }
+    }
+
 
     int frame = 0;
-    for(int i = 0; i < 10; i ++, frame++){ // TODO: iterate over all frames
+    for(int i = 0; i < fileCount; i ++, frame++){ // TODO: iterate over all frames
         // read json
+        std::string pathSpatialRelations = pathRelations + "/frame_" + std::to_string(i) + ".json";
+        std::cout << "FILEPATH:  " << pathSpatialRelations << std::endl;
         nlohmann::json j = nlohmann::read_json(pathSpatialRelations);
         std::vector<SpatialRelation> rels;
         j.get_to(rels);
 
+        std::string path3DObjectPoses = path3dobjects + "/frame_" + std::to_string(i) + ".json";
         nlohmann::json j2 = nlohmann::read_json(path3DObjectPoses);
         std::vector<Objects3D> objects;
         j2.get_to(objects);

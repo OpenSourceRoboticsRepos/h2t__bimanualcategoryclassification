@@ -24,7 +24,7 @@ public:
      * @param params: struct of parameters needed for full pipeline
      */
     BimScene(SemObjRelations* sem, const MMM::MotionRecordingPtr& motions, BimParameters params);
-    BimScene(std::map<std::string, std::unique_ptr<MMM::BimNode>> nodeTypeMap, std::map<float, std::vector<MMM::BimNode*>> handGroupInteractionLists, BimParameters params);
+    BimScene(std::map<std::string, std::unique_ptr<MMM::BimNode>> &nodeTypeMap, std::map<float, std::vector<MMM::BimNode*>> handGroupInteractionLists, BimParameters params);
 
     //BimScene();
 
