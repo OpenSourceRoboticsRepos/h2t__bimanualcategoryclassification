@@ -95,9 +95,11 @@ int main(int argc, char *argv[]) {
             MMM::BimScene bimScene = kitBAD.createScene();
             std::cout << " --- Get categories --- " << std::endl;
             MMM::SlidingClassifier sliClas(&bimScene, params);
+            // todo: handle that objects are not always detected
             sliClas.classifyWithSlidingWindow();
 
             // Alternative way to get segmentation
+            std::cout << " --- Save segmentation --- " << std::endl;
             sliClas.saveSegmentationWithoutMotion();
 
             // Reference solution needs to be computed somewhere outside

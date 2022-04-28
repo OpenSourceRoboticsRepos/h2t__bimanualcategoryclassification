@@ -73,11 +73,18 @@ BimScene::BimScene(SemObjRelations* semRel, const MotionRecordingPtr& motions, B
 BimScene::BimScene(std::map<std::string, std::unique_ptr<BimNode> > &nodeTypeMap, std::map<float, std::vector<BimNode *> > handGroupInteractionLists, BimParameters params)
 {
     // todo
-    /*for(auto &node: nodeTypeMap){
-        nodeTypeList.push_back(std::make_unique<MMM::BimNode>(node.second));
-    }*/
+    for(auto &node: nodeTypeMap){
+        // nodeTypeMap will be empty afterwards
+        nodeTypeList.push_back(std::move(node.second));
+        //nodeTypeList.push_back(std::make_unique<MMM::BimNode>(node.second));
+    }
     this->handGroupInteractionLists = handGroupInteractionLists;
     this->params = params;
+
+    for(const auto& timestep : getNodebyName("left_hand")->positions){
+        this->timestepList.push_back(timestep.first);
+    }
+    this->nopadding_handGroupInteractionLists = handGroupInteractionLists;
 }
 
 

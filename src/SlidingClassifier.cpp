@@ -52,6 +52,7 @@ void SlidingClassifier::classifyWithSlidingWindow()
         BimanualLabel category = SlidingClassifier::classifyWindow(scene, timesteps[i], timesteps[i+this->params.windowSize]);
         categories.push_back(category);
     }
+    std::cout << "classifyWithSlidingWindow() ended" << std::endl;
 }
 
 void SlidingClassifier::getSegmentation(const MMM::MotionRecordingPtr& motions)
@@ -177,18 +178,22 @@ void SlidingClassifier::saveSegmentationWithoutMotion()
 
     std::string motionname = "testname"; //todo
     std::filesystem::path basepath = std::filesystem::current_path();
-    std::filesystem::current_path(params.segmentationResultsPath);
-    std::filesystem::create_directory(motionname);
+    //std::filesystem::current_path(params.segmentationResultsPath);
+    std::filesystem::create_directory("/home/krebs/reposTaxonomy/research/bimanual_category_classification/data/Evaluation/" + motionname);
     std::filesystem::path motionpath = params.segmentationResultsPath / motionname;
     std::filesystem::current_path(basepath);
 
     // export framewise result of rule-based classification
-    std::filesystem::path posFileName = motionpath / "prediction.csv";
+    //std::filesystem::path posFileName = motionpath / "NEWprediction.csv";
+    std::filesystem::path posFileName = "/home/krebs/reposTaxonomy/research/bimanual_category_classification/data/Evaluation/" + motionname + "/prediction.csv";
+    std::cout << "Print prediction file to: " << posFileName << std::endl;
     std::ofstream posFile (posFileName.string());
 
     std::string label;
     for(const auto& cat: segCategories){
-            label = cat.second;
+            label = cat.second._to_string();
+            std::cout << "Print prediction file to: " << label << std::endl;
+
             posFile << label << std::endl;
     }
 

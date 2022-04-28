@@ -30,6 +30,7 @@ MMM::BimScene ExternalDataset::createScene()
     std::string path = "test"; // TODO!!!
     importData(path);
     evaluateContacts(path);
+    // filter node TypeMap and remove small elements.
     MMM::BimScene scene(nodeTypeMap, handGroupInteractionLists, params);
     //MMM::BimScene scene(nodeTypeMap, handGroupInteractionLists, params);
     return scene;
@@ -81,6 +82,12 @@ void ExternalDataset::importData(std::string path)
 
             for(Objects3D obj: objectsInFrame){
                 //nodeTypeList.push_back(std::make_unique<MMM::BimNode>(obj.className));
+                if(obj.className == "LeftHand"){
+                    obj.className = "left_hand";
+                }
+                if(obj.className == "RightHand"){
+                    obj.className = "right_hand";
+                }
                 nodeTypeMap[obj.className] = std::make_unique<MMM::BimNode>(obj.className);
             }
             first = false;
@@ -88,12 +95,18 @@ void ExternalDataset::importData(std::string path)
 
         // extract motion information (positions)
         for(Objects3D obj: objectsInFrame){
-
+            if(obj.className == "LeftHand"){
+                obj.className = "left_hand";
+            }
+            if(obj.className == "RightHand"){
+                obj.className = "right_hand";
+            }
             Eigen::Vector3f position1(obj.boundingBox.x1, obj.boundingBox.y1, obj.boundingBox.z1);
             Eigen::Vector3f position0(obj.boundingBox.x0, obj.boundingBox.y0, obj.boundingBox.z0);
             Eigen::Vector3f position = position0 + 0.5*(position1-position0);
             std::cout << "OBJECT:  "<< obj.className << "POSITION:  " << position << std::endl;
             if(nodeTypeMap.count(obj.className) == 0){
+
                 nodeTypeMap[obj.className] = std::make_unique<MMM::BimNode>(obj.className);
             }
             nodeTypeMap[obj.className]->positions.insert(std::make_pair(frame, position));
@@ -175,6 +188,7 @@ void ExternalDataset::evaluateContacts(std::string path)
         while(changed){
             changed = false;
             for(SpatialRelation rel: rels){
+                handGroupInteractionLists[frame];
                 if(rel.relationName == "contact"){ // Question: is contact relation given once or twice?? In both directions? Currently assumed that both are given, therefore we only check one direction
                     if(objects.at(rel.objectIndex).className == "left_hand"){
                         std::string contactObject = objects.at(rel.subjectIndex).className;
