@@ -126,7 +126,6 @@ void ExternalDataset::importData(std::string path)
     // extract motion information (velocities)
     std::cout << "CALCULATE VELCOITIES:  " << std::endl;
     for(const auto& node: nodeTypeMap){
-        std::cout << "CALCULATE VELCOITIES:  " << node.first << std::endl;
         node.second->calcVelocityData();
         /*if(this->params.motionDataExport){
             node->exportMotionDataCSV(motionname, params);
@@ -192,13 +191,23 @@ void ExternalDataset::evaluateContacts(std::string path)
             }
         }
 
+        // filter all relevant spatial relation
+        std::vector<SpatialRelation> rels_filtered;
+        for(SpatialRelation rel: rels){
+            if(rel.relationName == "contact" || rel.relationName == "fixed moving together" || rel.relationName == "halting together" || rel.relationName == "moving together" || rel.relationName == "surround" || rel.relationName == "inside"){
+                rels_filtered.push_back((rel));
+            }
+        }
+        // todo: now neccessary to check both directions
+
         // directly assign group identities here
         bool changed = true;
         while(changed){
             changed = false;
-            for(SpatialRelation rel: rels){
-                handGroupInteractionLists[frame];
-                if(rel.relationName == "contact"){ // Question: is contact relation given once or twice?? In both directions? Currently assumed that both are given, therefore we only check one direction
+            handGroupInteractionLists[frame];
+            for(SpatialRelation rel: rels_filtered){
+                // fixed moving together, halting together, moving together, surround, inside
+                //if(rel.relationName == "contact"){ // Question: is contact relation given once or twice?? In both directions? Currently assumed that both are given, therefore we only check one direction
                     if(objects.at(rel.objectIndex).className == "left_hand"){
                         std::string contactObject = objects.at(rel.subjectIndex).className;
                         if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::undefined){
@@ -222,7 +231,7 @@ void ExternalDataset::evaluateContacts(std::string path)
                             // changed? I do not think so..
                         }
                     }
-                }
+                //}
             }
         }
 
