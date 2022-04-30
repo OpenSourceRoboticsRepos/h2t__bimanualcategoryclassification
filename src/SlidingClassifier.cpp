@@ -180,7 +180,7 @@ void SlidingClassifier::saveSegmentationWithoutMotion()
     //write results to file
 
     // todo: export one per frame?
-    std::string motionname = "testname"; //todo
+    std::string motionname = scene->getMotionName();//"testname"; //todo
     std::filesystem::path basepath = std::filesystem::current_path();
     //std::filesystem::current_path(params.segmentationResultsPath);
     std::filesystem::create_directory("/home/krebs/reposTaxonomy/research/bimanual_category_classification/data/Evaluation/" + motionname);

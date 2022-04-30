@@ -24,7 +24,7 @@ public:
      * @param params: struct of parameters needed for full pipeline
      */
     BimScene(SemObjRelations* sem, const MMM::MotionRecordingPtr& motions, BimParameters params);
-    BimScene(std::map<std::string, std::unique_ptr<MMM::BimNode>> &nodeTypeMap, std::map<float, std::vector<MMM::BimNode*>> handGroupInteractionLists, BimParameters params);
+    BimScene(std::map<std::string, std::unique_ptr<MMM::BimNode>> &nodeTypeMap, std::map<float, std::vector<MMM::BimNode*>> handGroupInteractionLists, BimParameters params, std::string name);
 
     //BimScene();
 
@@ -114,6 +114,11 @@ public:
      */
     void printHandGroupInteractions(float timestep) const;
 
+    std::string getMotionName() const{
+        return motionname;
+    };
+
+
 private:
     /**
      * @brief assignGroupIdentities
@@ -133,6 +138,7 @@ private:
     BimParameters params;
     /// Input motion
     MMM::MotionRecordingPtr motions;
+    std::string motionname; // only for KIT Bimanual actions dataset
     /// Semantic object relations for motions
     SemObjRelations* sem;
     /// Including the timesteps of the motion

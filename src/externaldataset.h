@@ -9,6 +9,12 @@
 using json = nlohmann::json;
 namespace OTHERDATASET
 {
+struct MotionData{
+    int subject_number;
+    int take_number;
+    std::string task;
+};
+
 struct SpatialRelation{
     int objectIndex;
     std::string relationName;
@@ -110,16 +116,16 @@ inline void from_json(const json& j, Objects3D& obj)
 class ExternalDataset
 {
 public:
-    ExternalDataset(MMM::BimParameters params);
-    ExternalDataset();
+    ExternalDataset(MMM::BimParameters params, MotionData data);
+    //ExternalDataset();
 
     MMM::BimScene createScene();
 
 
 private:
 
-    void importData(std::string path);
-    void evaluateContacts(std::string path);
+    void importData();
+    void evaluateContacts();
     std::string checkName(std::string name);
 
     //MMM::BimScene bimScene;
@@ -128,7 +134,9 @@ private:
     std::map<float, std::vector<MMM::BimNode*>> handGroupInteractionLists;
     std::mutex jsonMutex;
     MMM::BimParameters params;
+    std::string motionname;
     int fileCount;
+    MotionData motionData;
 };
 }
 #endif // EXTERNALDATASET_H

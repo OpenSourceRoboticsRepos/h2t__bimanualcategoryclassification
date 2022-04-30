@@ -40,12 +40,27 @@ int main(int argc, char *argv[]) {
     params.motionDataExport = true; // motion data should be exported
     params.velThreshold = 20.0;
     params.offsetThreshold = 1.0;
-    params.defragmentThreshold = 0.1;
-    params.defragmentThresholdMin = 0.02;
+    params.defragmentThreshold = 15;//0.1;
+    params.defragmentThresholdMin = 5;//0.02;
     params.padding = 8.0;
     params.paddingMin = 3.0;
     params.segmentationResultsPath = "../data/Evaluation";
     params.motionDataPath = "../data/MotionData";
+
+    OTHERDATASET::MotionData moData;
+    moData.subject_number = 1;
+    moData.take_number = 0;
+    moData.task = "task_1_k_cooking";
+
+    if(!configuration->task.empty()){
+        moData.task = configuration->task;
+    }
+    if(!configuration->subjectNumber.empty()){
+        moData.subject_number = std::stoi(configuration->subjectNumber);
+    }
+    if(!configuration->takeNumber.empty()){
+        moData.take_number = std::stoi(configuration->takeNumber);
+    }
 
 
     try {
@@ -91,7 +106,7 @@ int main(int argc, char *argv[]) {
         }else{
             // for KIT Bimanual Actions Dataset
             // Alternative scene creation
-            OTHERDATASET::ExternalDataset kitBAD;
+            OTHERDATASET::ExternalDataset kitBAD(params, moData);
             MMM::BimScene bimScene = kitBAD.createScene();
             std::cout << " --- Get categories --- " << std::endl;
             MMM::SlidingClassifier sliClas(&bimScene, params);

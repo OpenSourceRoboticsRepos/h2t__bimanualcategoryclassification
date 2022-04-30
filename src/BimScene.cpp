@@ -70,9 +70,10 @@ BimScene::BimScene(SemObjRelations* semRel, const MotionRecordingPtr& motions, B
     }
 }
 
-BimScene::BimScene(std::map<std::string, std::unique_ptr<BimNode> > &nodeTypeMap, std::map<float, std::vector<BimNode *> > handGroupInteractionLists, BimParameters params)
+BimScene::BimScene(std::map<std::string, std::unique_ptr<BimNode> > &nodeTypeMap, std::map<float, std::vector<BimNode *> > handGroupInteractionLists, BimParameters params, std::string name)
 {
     // todo
+    this->motionname = name;
     for(auto &node: nodeTypeMap){
         // nodeTypeMap will be empty afterwards
         nodeTypeList.push_back(std::move(node.second));

@@ -15,21 +15,22 @@
 namespace OTHERDATASET
 {
 
-ExternalDataset::ExternalDataset(MMM::BimParameters params)
+ExternalDataset::ExternalDataset(MMM::BimParameters params, MotionData data)
 {
     this->params = params;
+    this->motionData = data;
 }
 
-ExternalDataset::ExternalDataset()
+/*ExternalDataset::ExternalDataset()
 {
 
-}
+}*/
 
 MMM::BimScene ExternalDataset::createScene()
 {
-    std::string path = "test"; // TODO!!!
-    importData(path);
-    evaluateContacts(path);
+    //std::string path = "test"; // TODO!!!
+    importData();
+    evaluateContacts();
     // filter node TypeMap and remove small elements.
     // remove objects that occur in less than 20 % of frames
     std::cout << "No of elements before:  " << nodeTypeMap.size() << std::endl;
@@ -44,27 +45,27 @@ MMM::BimScene ExternalDataset::createScene()
     }*/
     std::cout << "No of elements after:  " << nodeTypeMap.size() << std::endl;
 
-    MMM::BimScene scene(nodeTypeMap, handGroupInteractionLists, params);
+    MMM::BimScene scene(nodeTypeMap, handGroupInteractionLists, params, motionname);
     //MMM::BimScene scene(nodeTypeMap, handGroupInteractionLists, params);
     return scene;
 
 
 }
 
-void ExternalDataset::importData(std::string path)
+void ExternalDataset::importData()
 {
-    int subject_number = 1;
-    int take_number = 0;
+    //int subject_number = 1;
+    //int take_number = 0;
     // 3D Object including hands // todo: use params
     std::string path3DObjectPoses = "/home/krebs/data/bimacs_derived_data_3d_objects/bimacs_derived_data";
     std::string pathSpatialRelations = "/home/krebs/data/bimacs_derived_data_spatial_relations/bimacs_derived_data";
 
-    std::string pathCurrent = path3DObjectPoses + "/subject_" + std::to_string(subject_number);
+    std::string pathCurrent = path3DObjectPoses + "/subject_" + std::to_string(motionData.subject_number);
 
-    std::string task = "/task_1_k_cooking";
-    std::string take = "/take_" + std::to_string(take_number);
+    //std::string task = "/task_1_k_cooking";
+    std::string take = "/take_" + std::to_string(motionData.take_number);
 
-    path = pathCurrent + task + take + "/3d_objects";
+    std::string path = pathCurrent + "/" + motionData.task + take + "/3d_objects";
 
     bool first = true;
     int frame = 0;
@@ -135,22 +136,22 @@ void ExternalDataset::importData(std::string path)
 
 }
 
-void ExternalDataset::evaluateContacts(std::string path)
+void ExternalDataset::evaluateContacts()
 {
 
-    int subject_number = 1;
-    int take_number = 0;
+    //int subject_number = 1;
+    //int take_number = 0;
     // 3D Object including hands // todo: use params
     std::string path3DObjectPoses = "/home/krebs/data/bimacs_derived_data_3d_objects/bimacs_derived_data";
     std::string pathSpatialRelations = "/home/krebs/data/bimacs_derived_data_spatial_relations/bimacs_derived_data";
 
-    //std::string pathCurrent = path3DObjectPoses + "/subject_" + std::to_string(subject_number);
+    //std::string task = "task_1_k_cooking";
+    std::string take = "take_" + std::to_string(motionData.take_number);
 
-    std::string task = "/task_1_k_cooking";
-    std::string take = "/take_" + std::to_string(take_number);
+    std::string path3dobjects = path3DObjectPoses + "/subject_" + std::to_string(motionData.subject_number) + "/" + motionData.task + "/" + take + "/3d_objects";
+    std::string pathRelations = pathSpatialRelations + "/subject_" + std::to_string(motionData.subject_number) + "/" + motionData.task + "/" + take + "/spatial_relations";
 
-    std::string path3dobjects = path3DObjectPoses + "/subject_" + std::to_string(subject_number) + task + take + "/3d_objects";
-    std::string pathRelations = pathSpatialRelations + "/subject_" + std::to_string(subject_number) + task + take + "/spatial_relations";
+    motionname = "subject_"  + std::to_string(motionData.subject_number) + "_" + motionData.task + "_" + take;
 
     // count number of files
     auto dirIter = std::filesystem::directory_iterator(path3dobjects);
@@ -198,18 +199,9 @@ void ExternalDataset::evaluateContacts(std::string path)
             if(rel.relationName == "contact" || rel.relationName == "fixed moving together" || rel.relationName == "halting together" || rel.relationName == "moving together" || rel.relationName == "surround" || rel.relationName == "inside"){
                 rels_filtered.push_back((rel));
             }
-            /*if(rel.relationName == "contact"){
-                rels_filtered.push_back((rel));
-            }*/
-        }
-        // todo: now neccessary to check both directions
-        if(frame == 116){
-            std::cout << "here" << std::endl;
+
         }
 
-        // put hands in respective groups
-        //nodeTypeMap["left_hand"]->groupIdentities[frame] = MMM::BimNode::Group::left_hand;
-        //nodeTypeMap["right_hand"]->groupIdentities[frame] = MMM::BimNode::Group::right_hand;
 
         // directly assign group identities here
         bool changed = true;
@@ -217,8 +209,6 @@ void ExternalDataset::evaluateContacts(std::string path)
             changed = false;
             handGroupInteractionLists[frame];
             for(SpatialRelation rel: rels_filtered){
-                // fixed moving together, halting together, moving together, surround, inside
-                //if(rel.relationName == "contact"){ // Question: is contact relation given once or twice?? In both directions? Currently assumed that both are given, therefore we only check one direction
                 std::string nodeName = objects.at(rel.objectIndex).className;
                 nodeName = checkName(nodeName);
                 if(nodeTypeMap[nodeName]->groupIdentities[frame] == MMM::BimNode::Group::left_hand){

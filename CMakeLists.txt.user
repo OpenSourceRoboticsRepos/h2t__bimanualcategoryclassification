@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE QtCreatorProject>
-<!-- Written by QtCreator 4.11.1, 2022-04-25T16:20:21. -->
+<!-- Written by QtCreator 4.11.1, 2022-04-30T19:14:09. -->
 <qtcreator>
  <data>
   <variable>EnvironmentId</variable>
@@ -187,7 +187,7 @@
     <value type="QString" key="ProjectExplorer.ProjectConfiguration.DisplayName">MMMBimCaDetection</value>
     <value type="QString" key="ProjectExplorer.ProjectConfiguration.Id">CMakeProjectManager.CMakeRunConfiguration.MMMBimCaDetection</value>
     <value type="QString" key="ProjectExplorer.RunConfiguration.BuildKey">MMMBimCaDetection</value>
-    <value type="QString" key="RunConfiguration.Arguments">--inputMotion &quot;/home/krebs/reposTaxonomy/research/bimanual_category_classification/data/Input/mixing_egg_whisk01.xml&quot;</value>
+    <value type="QString" key="RunConfiguration.Arguments">--subjectNumber 1 --takeNumber 1 --task &quot;task_1_k_cooking&quot;</value>
     <value type="bool" key="RunConfiguration.Arguments.multi">false</value>
     <value type="QString" key="RunConfiguration.OverrideDebuggerStartup"></value>
     <value type="bool" key="RunConfiguration.UseCppDebugger">false</value>
