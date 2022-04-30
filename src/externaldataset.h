@@ -120,6 +120,7 @@ private:
 
     void importData(std::string path);
     void evaluateContacts(std::string path);
+    std::string checkName(std::string name);
 
     //MMM::BimScene bimScene;
     //std::vector<std::unique_ptr<MMM::BimNode>> nodeTypeList;
@@ -127,6 +128,7 @@ private:
     std::map<float, std::vector<MMM::BimNode*>> handGroupInteractionLists;
     std::mutex jsonMutex;
     MMM::BimParameters params;
+    int fileCount;
 };
 }
 #endif // EXTERNALDATASET_H

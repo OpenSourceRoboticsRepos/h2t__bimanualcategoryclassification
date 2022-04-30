@@ -211,9 +211,11 @@ BimanualLabel SlidingClassifier::classifyWindow(const BimScene *scene, float t_m
     // unimanual/ bimanual for loose coupling
     // classifies: unimanual_left, unimanual_right, no_motion, loosely_coupled
     //
+    std::cout << "current tmin is " << t_min << std::endl;
     bool unimanual_left = false;
     if (scene->getHandGroupInteractionListSize(t_min) == 0){  // no hand group interaction
-        Eigen::Vector3f avg_vel_right = Eigen::Vector3f::Zero();;
+        std::cout << "cgetHandGroupInteractionListSize is 0" << std::endl;
+        Eigen::Vector3f avg_vel_right = Eigen::Vector3f::Zero();
         int timestep_counter = 0;
         std::vector<MMM::BimNode*> rightGroup = scene->returnCurrentMembersOfGroup(MMM::BimNode::Group::right_hand, t_min);
         std::vector<MMM::BimNode*> leftGroup = scene->returnCurrentMembersOfGroup(MMM::BimNode::Group::left_hand, t_min);
@@ -276,6 +278,7 @@ BimanualLabel SlidingClassifier::classifyWindow(const BimScene *scene, float t_m
     // classifies: tightly_coupled_asym_r, tightly_coupled_asym_l, tightly_coupled_sym
     //
     else{
+        std::cout << "cgetHandGroupInteractionListSize is not 0" << std::endl;
             // get element of hand group interaction list which has contact which belongs to group left_hand
             std::vector<MMM::BimNode*> leftHandgroupInteraction = scene->returnCurrentMembersOfGroup(
                         MMM::BimNode::Group::left_hand, t_min);
@@ -323,10 +326,20 @@ BimanualLabel SlidingClassifier::classifyWindow(const BimScene *scene, float t_m
                     for(const auto& timestep : node->velocities){
                         if(timestep.first >= t_min && timestep.first < t_max){
                             counter++;
+                            /* original
                             avg_abs_vel_other += timestep.second.cwiseAbs();
                             avg_ang_vel_other += std::abs(node->angvelocities.at(timestep.first));
                             avg_abs_vel_main += mainHandNode->velocities.at(timestep.first).cwiseAbs();
                             avg_ang_vel_main += std::abs(mainHandNode->angvelocities.at(timestep.first));
+                            avg_vel_diff += (timestep.second - mainHandNode->velocities.at(timestep.first)).cwiseAbs();
+                            Eigen::Vector3f  current_hand_offset = mainHandNode->positions.at(timestep.first) - node->positions.at(timestep.first);
+                            diff_hand_offset += std::abs(current_hand_offset.norm() - abs_hand_offset);
+                            avg_vel_diff_norm += std::abs((timestep.second.norm() - mainHandNode->velocities.at(timestep.first).norm()));*/
+
+                            avg_abs_vel_other += timestep.second.cwiseAbs();
+                            //avg_ang_vel_other += std::abs(node->angvelocities.at(timestep.first));
+                            avg_abs_vel_main += mainHandNode->velocities.at(timestep.first).cwiseAbs();
+                            //avg_ang_vel_main += std::abs(mainHandNode->angvelocities.at(timestep.first));
                             avg_vel_diff += (timestep.second - mainHandNode->velocities.at(timestep.first)).cwiseAbs();
                             Eigen::Vector3f  current_hand_offset = mainHandNode->positions.at(timestep.first) - node->positions.at(timestep.first);
                             diff_hand_offset += std::abs(current_hand_offset.norm() - abs_hand_offset);
@@ -339,13 +352,13 @@ BimanualLabel SlidingClassifier::classifyWindow(const BimScene *scene, float t_m
                     avg_abs_vel_other = avg_abs_vel_other/counter;
 
                     diff_hand_offset = diff_hand_offset/counter;
-                    avg_ang_vel_other = avg_ang_vel_other/counter;
-                    avg_ang_vel_main = avg_ang_vel_main/counter;
-                    float ang_factor = 100;
+                    //avg_ang_vel_other = avg_ang_vel_other/counter;
+                    //avg_ang_vel_main = avg_ang_vel_main/counter;
+                    //float ang_factor = 100;
                     avg_vel_diff_norm = avg_vel_diff_norm/counter;
                     if(diff_hand_offset < params.offsetThreshold && scene->gethandGroupInteractionListSizeWithoutPadding(t_min) > 0){
                         category = BimanualLabel::tightly_coupled_sym;
-                    }else if((avg_abs_vel_main.norm() + ang_factor*avg_ang_vel_main) < (avg_abs_vel_other.norm() + ang_factor*avg_ang_vel_other)){
+                    }else if(avg_abs_vel_main.norm()  < avg_abs_vel_other.norm()){
                         // determine dominant hand
                         category = otherCategory;
                     }else{

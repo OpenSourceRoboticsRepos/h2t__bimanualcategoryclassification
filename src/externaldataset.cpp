@@ -31,6 +31,19 @@ MMM::BimScene ExternalDataset::createScene()
     importData(path);
     evaluateContacts(path);
     // filter node TypeMap and remove small elements.
+    // remove objects that occur in less than 20 % of frames
+    std::cout << "No of elements before:  " << nodeTypeMap.size() << std::endl;
+    unsigned int cutoff_occurance = std::round(0.2*fileCount);
+    /*for(const auto& node: nodeTypeMap){
+        if(node.second->positions.size() < cutoff_occurance){
+            nodeTypeMap.erase(node.first);
+            for(auto& list: handGroupInteractionLists){
+               remove also in hand group interaction list
+            }
+        }
+    }*/
+    std::cout << "No of elements after:  " << nodeTypeMap.size() << std::endl;
+
     MMM::BimScene scene(nodeTypeMap, handGroupInteractionLists, params);
     //MMM::BimScene scene(nodeTypeMap, handGroupInteractionLists, params);
     return scene;
@@ -58,7 +71,7 @@ void ExternalDataset::importData(std::string path)
 
     // count number of files
     auto dirIter = std::filesystem::directory_iterator(path);
-    int fileCount = 0;
+    fileCount = 0;
 
     for (auto& entry : dirIter)
     {
@@ -113,23 +126,11 @@ void ExternalDataset::importData(std::string path)
         }
     }
 
-    // remove objects that occur in less than 20 % of frames
-    std::cout << "No of elements before:  " << nodeTypeMap.size() << std::endl;
-    unsigned int cutoff_occurance = std::round(0.2*fileCount);
-    for(const auto& node: nodeTypeMap){
-        if(node.second->positions.size() < cutoff_occurance){
-            nodeTypeMap.erase(node.first);
-        }
-    }
-    std::cout << "No of elements after:  " << nodeTypeMap.size() << std::endl;
 
     // extract motion information (velocities)
     std::cout << "CALCULATE VELCOITIES:  " << std::endl;
     for(const auto& node: nodeTypeMap){
         node.second->calcVelocityData();
-        /*if(this->params.motionDataExport){
-            node->exportMotionDataCSV(motionname, params);
-        }*/
     }
 
 }
@@ -197,8 +198,18 @@ void ExternalDataset::evaluateContacts(std::string path)
             if(rel.relationName == "contact" || rel.relationName == "fixed moving together" || rel.relationName == "halting together" || rel.relationName == "moving together" || rel.relationName == "surround" || rel.relationName == "inside"){
                 rels_filtered.push_back((rel));
             }
+            /*if(rel.relationName == "contact"){
+                rels_filtered.push_back((rel));
+            }*/
         }
         // todo: now neccessary to check both directions
+        if(frame == 116){
+            std::cout << "here" << std::endl;
+        }
+
+        // put hands in respective groups
+        //nodeTypeMap["left_hand"]->groupIdentities[frame] = MMM::BimNode::Group::left_hand;
+        //nodeTypeMap["right_hand"]->groupIdentities[frame] = MMM::BimNode::Group::right_hand;
 
         // directly assign group identities here
         bool changed = true;
@@ -208,34 +219,51 @@ void ExternalDataset::evaluateContacts(std::string path)
             for(SpatialRelation rel: rels_filtered){
                 // fixed moving together, halting together, moving together, surround, inside
                 //if(rel.relationName == "contact"){ // Question: is contact relation given once or twice?? In both directions? Currently assumed that both are given, therefore we only check one direction
-                    if(objects.at(rel.objectIndex).className == "left_hand"){
-                        std::string contactObject = objects.at(rel.subjectIndex).className;
-                        if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::undefined){
-                            nodeTypeMap[contactObject]->groupIdentities[frame] = MMM::BimNode::Group::left_hand;
-                            changed = true;
-                        }else if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::right_hand) {
-                            // add to hand group interaction list
-                            handGroupInteractionLists[frame].push_back(&*nodeTypeMap[contactObject]); // WHAT????
-                            // add to hand group interaction list
-                            // changed? I do not think so..
-                        }
+                std::string nodeName = objects.at(rel.objectIndex).className;
+                nodeName = checkName(nodeName);
+                if(nodeTypeMap[nodeName]->groupIdentities[frame] == MMM::BimNode::Group::left_hand){
+                    // todo check contact object for right/left problem
+                    std::string contactObject = objects.at(rel.subjectIndex).className;
+                    contactObject = checkName(contactObject);
+                    if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::undefined){
+                        nodeTypeMap[contactObject]->groupIdentities[frame] = MMM::BimNode::Group::left_hand;
+                        changed = true;
+                    }else if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::right_hand) {
+                        // add to hand group interaction list
+                        handGroupInteractionLists[frame].push_back(&*nodeTypeMap[contactObject]); // WHAT????
                     }
-                    if(objects.at(rel.objectIndex).className == "right_hand"){
-                        std::string contactObject = objects.at(rel.subjectIndex).className;
-                        if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::undefined){
-                            nodeTypeMap[contactObject]->groupIdentities[frame] = MMM::BimNode::Group::right_hand;
-                            changed = true;
-                        }else if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::left_hand) {
-                            // add to hand group interaction list
-                            handGroupInteractionLists[frame].push_back(&*nodeTypeMap[contactObject]); // WHAT????
-                            // changed? I do not think so..
-                        }
+                }
+                if(nodeTypeMap[nodeName]->groupIdentities[frame] == MMM::BimNode::Group::right_hand){
+                    // todo check contact object for right/left problem
+                    std::string contactObject = objects.at(rel.subjectIndex).className;
+                    contactObject = checkName(contactObject);
+                    if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::undefined){
+                        nodeTypeMap[contactObject]->groupIdentities[frame] = MMM::BimNode::Group::right_hand;
+                        changed = true;
+                    }else if(nodeTypeMap[contactObject]->groupIdentities[frame] == MMM::BimNode::Group::left_hand) {
+                        // add to hand group interaction list
+                        handGroupInteractionLists[frame].push_back(&*nodeTypeMap[contactObject]); // WHAT????
                     }
-                //}
+                }
+            }
+        }
+        for(auto &node: nodeTypeMap){
+            if(node.second->groupIdentities[frame] == MMM::BimNode::Group::undefined){
+                node.second->groupIdentities[frame] = MMM::BimNode::Group::scene;
             }
         }
 
 
     }
+}
+
+std::string ExternalDataset::checkName(std::string name)
+{
+    if(name == "RightHand"){
+        name = "right_hand";
+    }else if(name == "LeftHand"){
+        name = "left_hand";
+    }
+    return name;
 }
 }
