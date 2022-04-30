@@ -113,6 +113,15 @@ void ExternalDataset::importData(std::string path)
         }
     }
 
+    // remove objects that occur in less than 20 % of frames
+    std::cout << "No of elements before:  " << nodeTypeMap.size() << std::endl;
+    unsigned int cutoff_occurance = std::round(0.2*fileCount);
+    for(const auto& node: nodeTypeMap){
+        if(node.second->positions.size() < cutoff_occurance){
+            nodeTypeMap.erase(node.first);
+        }
+    }
+    std::cout << "No of elements after:  " << nodeTypeMap.size() << std::endl;
 
     // extract motion information (velocities)
     std::cout << "CALCULATE VELCOITIES:  " << std::endl;

@@ -160,22 +160,26 @@ void SlidingClassifier::saveSegmentationWithoutMotion()
     defragmetSegmentation();
 
     // create result map
-    /*std::string prevCategoryName;
-    std::map<double, std::string> segmentation;
-    for(auto & segCategorie : segCategories){
-        if(prevCategoryName.empty()){
-            prevCategoryName = segCategorie.second._to_string();
-            segmentation.insert(std::make_pair(segCategorie.first, prevCategoryName));
-        }
-        if(segCategorie.second._to_string() != prevCategoryName){
-            prevCategoryName = segCategorie.second._to_string();
-            segmentation.insert(std::make_pair(segCategorie.first, prevCategoryName));
-        }
-    }*/
+    std::map<double, std::string> segMap;
+    for(auto& cat: segCategories){
+        segMap[cat.first] = cat.second._to_string();
+    }
 
+
+
+    std::string prevCategoryName;
+    std::map<double, std::string> segmentation;
+
+    std::string currentLabel = "Nothing"; // todo: how to do this correctly?
+    for(double timestep: timesteps){
+        if(segMap.count(timestep) > 0){
+            currentLabel = segMap[timestep];
+        }
+        segmentation[timestep] = currentLabel;
+    }
     //write results to file
 
-
+    // todo: export one per frame?
     std::string motionname = "testname"; //todo
     std::filesystem::path basepath = std::filesystem::current_path();
     //std::filesystem::current_path(params.segmentationResultsPath);
@@ -190,12 +194,11 @@ void SlidingClassifier::saveSegmentationWithoutMotion()
     std::ofstream posFile (posFileName.string());
 
     std::string label;
-    for(const auto& cat: segCategories){
-            label = cat.second._to_string();
-            std::cout << "Print prediction file to: " << label << std::endl;
+    for(const auto& cat: segmentation){
+                std::cout << "Print prediction file to: " << cat.second << std::endl;
 
-            posFile << label << std::endl;
-    }
+                posFile << cat.second << std::endl;
+        }
 
 
     posFile.close();
